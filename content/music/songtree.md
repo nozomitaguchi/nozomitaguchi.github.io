@@ -1,7 +1,8 @@
 ---
 title: "Songtree"
 type: "music"
-thumbnail: "./assets/songtree-cover-ipad.png"
+thumbnail: "./assets/creation/songtree.webp"
+heroImageAlt: "Songtreeの年表と「待ち合わせ」の曲詳細"
 url: "https://nozomitaguchi.github.io/songtree/"
 appHeroVideoUrl: "./assets/app/songtree-demo.webm"
 appHeroPosterUrl: "./assets/app/songtree-demo-poster.png"

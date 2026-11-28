@@ -1066,3 +1066,8 @@ p {
     transition: none !important;
   }
 }
+
+.article-view[data-type="novel"] h2 + .novel-hero {
+  width: min(100%, 320px);
+  margin-inline: auto;
+}

@@ -254,13 +254,12 @@ async function loadArticle() {
   const cover = renderCover(data);
   bodyNode.innerHTML = [
     renderSongtreeHero(data),
-    renderAppHero(data),
-    data.type === "novel" ? cover : "",
+    cover || renderAppHero(data),
     renderAudio(data),
     renderMarkdown(stripLeadingTitle(body, title)),
     renderNovelLink(data),
     renderSongtreeLink(data),
-    data.type === "novel" ? "" : cover,
+    cover ? renderAppHero(data) : "",
   ].join("");
 }
 

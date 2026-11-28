@@ -4,8 +4,8 @@ type: "novel"
 date: "2026-11-25"
 displayDate: "2026.11"
 summary: "自作の歌詞や物語のアイデアをもとに、AIと一緒に書いた小説。FINDERとモノクロをカクヨムで公開しています。"
-thumbnail: "./assets/novels-bookshelf.png"
-heroImageAlt: "FINDERとモノクロを並べた本棚の装丁イメージ"
+thumbnail: "./assets/creation/novels.webp"
+heroImageAlt: "『FINDER』と『モノクロ』の表紙"
 status: "published"
 tags: ["novel", "AI"]
 ---
@@ -15,7 +15,7 @@ tags: ["novel", "AI"]
 
 ## FINDER
 
-![FINDERの装丁イメージ](/assets/finder-book.png)
+![FINDERの表紙](/assets/finder-cover.webp)
 
 旅人カイが、カメラで幸せを撮る。すると、世界が移る。
 
@@ -23,7 +23,7 @@ tags: ["novel", "AI"]
 
 ## モノクロ
 
-![モノクロの装丁イメージ](/assets/monochrome-book.png)
+![モノクロの表紙](/assets/monochrome-cover.webp)
 
 素手で触れ合うことが禁じられた、灰色の世界。
 十歳のテオと少女ヴァイオレットをめぐる、全7話のSF短編です。

@@ -7,15 +7,15 @@ const siteTitle = "おなかの上のパソコンより";
 const cacheKey = "creation-minimal-1";
 
 const pageImages = {
-  songtree: "/assets/songtree-cover-ipad.png",
+  songtree: "/assets/creation/songtree.webp",
   "hokkaido-trip-en": "/assets/hokkaido-trip-en.jpg",
   "childcare-note-2023": "/assets/childcare-note-2023.jpg",
   "moving-and-job-change": "/assets/moving-and-job-change.jpg",
   "scala-with-cats-notes": "/assets/thumb-qiita-functions.png",
   "securities-sales-representative": "/assets/thumb-zenn-article.png",
   "public-page-implementation": "/assets/thumb-zenn-article.png",
-  "marumaru-calculator": "/assets/marumaru-calc-thumb.png",
-  "yubisaki-canvas": "/assets/yubisaki-canvas-thumb.png",
+  "marumaru-calculator": "/assets/creation/calculator.webp",
+  "yubisaki-canvas": "/assets/creation/canvas-card.webp",
 };
 
 function escapeHtml(value) {
@@ -154,7 +154,7 @@ function renderPage({ slug, section, data, body }) {
       <span>&copy; 2026 nozomitaguchi</span>
     </footer>
 
-    <script src="/article.js?v=creation-details-1"></script>
+    <script src="/article.js?v=creation-media-2"></script>
   </body>
 </html>
 `;

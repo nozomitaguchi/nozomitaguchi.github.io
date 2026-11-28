@@ -1,8 +1,8 @@
 ---
 title: "みのまわり図鑑"
 type: "movie"
-thumbnail: "./assets/minomawari-zukan-youtube-angled.webp"
-heroImageAlt: "タブレットに表示した、みのまわり図鑑のYouTubeチャンネル"
+thumbnail: "./assets/creation/encyclopedia.webp"
+heroImageAlt: "みのまわり図鑑のトップ画面とテーマのイラスト"
 summary: "身のまわりのものの「なぜ？」を、親子で楽しめるアニメとWeb図鑑で紹介します。"
 status: "published"
 ---
