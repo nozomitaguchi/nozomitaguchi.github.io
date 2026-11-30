@@ -5,7 +5,7 @@ const creationItems = [
     title: "たぐちけのうた",
     note: "子どもたちと一緒に歌いたくて、自作曲をミュージックビデオに。",
     image: "./assets/creation/taguchi-ke-no-uta.webp",
-    url: "https://www.youtube.com/@taguchi_ke_no_uta",
+    url: "./music/taguchi-ke-no-uta.html",
   },
   {
     kind: "app",
