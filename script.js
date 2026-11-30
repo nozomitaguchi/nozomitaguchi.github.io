@@ -15,12 +15,6 @@ const creationItems = [
     url: "./app/marumaru-calculator.html",
   },
   {
-    kind: "music",
-    title: "Songtree",
-    image: "./assets/creation/songtree.webp",
-    url: "./music/songtree.html",
-  },
-  {
     kind: "movie",
     additionalKinds: ["app"],
     title: "みのまわり図鑑",
@@ -28,10 +22,10 @@ const creationItems = [
     url: "./movie/minomawari-zukan.html",
   },
   {
-    kind: "app",
-    title: "おはなし探偵",
-    image: "./assets/creation/detective.webp",
-    url: "./app/ohanashi-tantei.html",
+    kind: "music",
+    title: "Songtree",
+    image: "./assets/creation/songtree.webp",
+    url: "./music/songtree.html",
   },
   {
     kind: "novel",
@@ -44,6 +38,12 @@ const creationItems = [
     title: "ゆびさきキャンバス",
     image: "./assets/creation/canvas-card.webp",
     url: "./app/yubisaki-canvas.html",
+  },
+  {
+    kind: "app",
+    title: "おはなし探偵",
+    image: "./assets/creation/detective.webp",
+    url: "./app/ohanashi-tantei.html",
   },
 ];
 
@@ -274,7 +274,7 @@ const itemGroups = {
 };
 
 const itemsPerLoad = {
-  creation: 6,
+  creation: 7,
   lifeLog: 6,
   writing: 6,
 };
