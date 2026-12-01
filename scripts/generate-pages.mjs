@@ -67,7 +67,7 @@ function renderPage({ slug, section, data, body }) {
   const description = data.summary || firstParagraph(body) || `${title} | ${siteTitle}`;
   const canonicalPath = `/${section}/${slug}.html`;
   const canonicalUrl = `${siteUrl}${canonicalPath}`;
-  const ogImage = absoluteUrl(data.thumbnail || pageImages[slug]);
+  const ogImage = absoluteUrl(data.ogImage || data.thumbnail || pageImages[slug]);
   const ogType = "article";
   const backLabel = section === "blog" ? "Blog" : "Creation";
   const backHref = section === "blog" ? "/#blog" : "/#archive";

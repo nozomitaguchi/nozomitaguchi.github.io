@@ -2,7 +2,8 @@
 title: "みのまわり図鑑"
 type: "movie"
 thumbnail: "./assets/creation/encyclopedia.webp"
-heroImageAlt: "みのまわり図鑑のトップ画面とテーマのイラスト"
+ogImage: "./assets/creation/minomawari_zukan_ogp_1200x630.png"
+heroImageAlt: "みのまわり図鑑の４マスの標本ロゴ"
 summary: "身のまわりのものの「なぜ？」を、親子で楽しめるアニメとWeb図鑑で紹介します。"
 status: "published"
 ---
