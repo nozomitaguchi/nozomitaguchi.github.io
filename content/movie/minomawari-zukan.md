@@ -1,7 +1,7 @@
 ---
 title: "みのまわり図鑑"
 type: "movie"
-heroYoutubePlaylistId: "PLVbxLZg8xsdQ"
+heroYoutubeId: "8v61LTxlvVw"
 thumbnail: "./assets/creation/encyclopedia.webp"
 ogImage: "./assets/creation/minomawari_zukan_ogp_1200x630.png"
 heroImageAlt: "みのまわり図鑑の４マスの標本ロゴ"
