@@ -2,7 +2,7 @@ const creationItems = [
   {
     kind: "music",
     additionalKinds: ["movie"],
-    title: "たぐちけのうた",
+    title: "songs by nozomitaguchi",
     note: "子どもたちと一緒に歌いたくて、自作曲をミュージックビデオに。",
     image: "./assets/creation/taguchi-ke-no-uta.webp",
     url: "./music/taguchi-ke-no-uta.html",
