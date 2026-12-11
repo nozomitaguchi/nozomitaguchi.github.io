@@ -215,6 +215,48 @@ function renderNovelLink(data) {
   return `<p class="novel-link"><a href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer">カクヨムで『FINDER』を読む ↗</a></p>`;
 }
 
+// Creation articles share one sequence: introduction media, article copy, links.
+function renderCreationHero(data) {
+  const title = escapeHtml(data.title || "作品");
+  const videoId = data.heroYoutubeId;
+  const playlistId = data.heroYoutubePlaylistId;
+  if (/^[A-Za-z0-9_-]{11}$/.test(videoId || "") || /^[A-Za-z0-9_-]+$/.test(playlistId || "")) {
+    const src = videoId ? "https://www.youtube-nocookie.com/embed/" + videoId : "https://www.youtube-nocookie.com/embed/videoseries?list=" + playlistId;
+    return '<section class="creation-hero" aria-label="' + title + 'の紹介動画"><iframe src="' + escapeHtml(src) + '" title="' + title + 'の紹介動画" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></section>';
+  }
+  if (data.appHeroVideoUrl && data.type !== "novel") {
+    const src = escapeHtml(resolveAssetUrl(data.appHeroVideoUrl));
+    const poster = resolveAssetUrl(data.appHeroPosterUrl || data.thumbnail);
+    const posterAttr = poster ? ' poster="' + escapeHtml(poster) + '"' : "";
+    return '<section class="creation-hero" aria-label="' + title + 'の紹介動画"><video controls autoplay muted playsinline loop preload="metadata"' + posterAttr + '><source src="' + src + '" type="video/webm" /></video></section>';
+  }
+  const image = resolveAssetUrl(data.appHeroImageUrl || data.thumbnail);
+  if (!image) return "";
+  const alt = escapeHtml(data.heroImageAlt || (data.title || "作品") + "の紹介画像");
+  return '<figure class="creation-hero creation-hero-image"><img src="' + escapeHtml(image) + '" alt="' + alt + '" /></figure>';
+}
+
+function splitCreationLinks(markdown, data) {
+  const links = [];
+  const content = markdown.split(/\n[ \t]*\n+/).filter((block) => {
+    const match = block.trim().match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+    if (!match) return true;
+    links.push({ label: match[1], url: match[2] });
+    return false;
+  }).join("\n\n");
+  if (/^https?:\/\//.test(data.url || "") && !links.some((link) => link.url === data.url)) {
+    links.push({ label: (data.title || "作品") + "を開く", url: data.url });
+  }
+  return { content, links };
+}
+
+function renderCreationLinks(links) {
+  if (!links.length) return "";
+  return '<section class="creation-links" aria-label="関連リンク"><h2>関連リンク</h2><div class="creation-link-list">' + links.map(({ label, url }) =>
+    '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer"><span>' + escapeHtml(label) + '</span><span aria-hidden="true">↗</span></a>'
+  ).join("") + '</div></section>';
+}
+
 function resolveSlug() {
   const embeddedSlug = article?.dataset.post;
   if (embeddedSlug) return embeddedSlug;
@@ -252,16 +294,28 @@ async function loadArticle() {
   titleNode.textContent = title;
   dateNode.textContent = data.displayDate || "";
   dateNode.dateTime = data.date || "";
-  const cover = renderCover(data);
-  bodyNode.innerHTML = [
-    renderSongtreeHero(data),
-    cover || renderAppHero(data),
-    renderAudio(data),
-    renderMarkdown(stripLeadingTitle(body, title)),
-    renderNovelLink(data),
-    renderSongtreeLink(data),
-    cover ? renderAppHero(data) : "",
-  ].join("");
+  const markdown = stripLeadingTitle(body, title);
+  if (["app", "movie", "music", "novel"].includes(data.type)) {
+    const { content, links } = splitCreationLinks(markdown, data);
+    const hero = renderCreationHero(data);
+    if (hero) bodyNode.insertAdjacentHTML("beforebegin", hero);
+    bodyNode.innerHTML = [
+      renderAudio(data),
+      renderMarkdown(content),
+      renderCreationLinks(links),
+    ].join("");
+  } else {
+    const cover = renderCover(data);
+    bodyNode.innerHTML = [
+      renderSongtreeHero(data),
+      cover || renderAppHero(data),
+      renderAudio(data),
+      renderMarkdown(stripLeadingTitle(body, title)),
+      renderNovelLink(data),
+      renderSongtreeLink(data),
+      cover ? renderAppHero(data) : "",
+    ].join("");
+  }
 }
 
 loadArticle().catch((error) => {
