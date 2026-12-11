@@ -23,6 +23,13 @@ const creationItems = [
     url: "./movie/minomawari-zukan.html",
   },
   {
+    kind: "movie",
+    title: "みぢかなことば図鑑",
+    note: "ことわざや慣用句、ふだん使うことばの由来を親子で楽しむ動画図鑑。",
+    image: "./assets/creation/mijikana-kotoba-zukan.webp",
+    url: "./movie/mijikana-kotoba-zukan.html",
+  },
+  {
     kind: "music",
     title: "Songtree",
     note: "バンドごとに枝分かれする年表で、これまでに作った曲をたどる。",
@@ -279,7 +286,7 @@ const itemGroups = {
 };
 
 const itemsPerLoad = {
-  creation: 7,
+  creation: 8,
   lifeLog: 6,
   writing: 6,
 };

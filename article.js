@@ -9,6 +9,7 @@ const posts = {
   "marumaru-calculator": "/content/app/marumaru-calculator.md",
   "yubisaki-canvas": "/content/app/yubisaki-canvas.md",
   "taguchi-ke-no-uta": "/content/music/taguchi-ke-no-uta.md",
+  "mijikana-kotoba-zukan": "/content/movie/mijikana-kotoba-zukan.md",
   "minomawari-zukan": "/content/movie/minomawari-zukan.md",
   finder: "/content/novel/vibe-writing.md",
   "vibe-writing": "/content/novel/vibe-writing.md",
