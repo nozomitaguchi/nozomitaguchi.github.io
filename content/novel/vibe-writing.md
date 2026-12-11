@@ -15,15 +15,11 @@ tags: ["novel", "AI"]
 
 ## FINDER
 
-![FINDERの表紙](/assets/finder-cover.webp)
-
 旅人カイが、カメラで幸せを撮る。すると、世界が移る。
 
 [カクヨムで『FINDER』を読む](https://kakuyomu.jp/works/11054822663094452322)
 
 ## モノクロ
-
-![モノクロの表紙](/assets/monochrome-cover.webp)
 
 素手で触れ合うことが禁じられた、灰色の世界。
 十歳のテオと少女ヴァイオレットをめぐる、全7話のSF短編です。
