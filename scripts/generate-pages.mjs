@@ -3,7 +3,8 @@ import path from "node:path";
 
 const rootDir = path.resolve(new URL("..", import.meta.url).pathname);
 const siteUrl = "https://nozomitaguchi.github.io";
-const siteTitle = "おなかの上のパソコンより";
+const siteName = "nozomitaguchi";
+const siteTitle = siteName;
 const cacheKey = "creation-minimal-1";
 
 const pageImages = {
@@ -56,7 +57,7 @@ function firstParagraph(markdown) {
 }
 
 function absoluteUrl(value) {
-  if (!value) return `${siteUrl}/assets/og-default.png`;
+  if (!value) return `${siteUrl}/assets/site-ogp.png`;
   if (/^https?:\/\//.test(value)) return value;
   const normalized = value.startsWith("./") ? value.slice(1) : value;
   return `${siteUrl}${normalized.startsWith("/") ? normalized : `/${normalized}`}`;
@@ -81,7 +82,7 @@ function renderPage({ slug, section, data, body }) {
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="theme-color" content="#f4f0e7" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-    <meta property="og:site_name" content="${escapeHtml(siteTitle)}" />
+    <meta property="og:site_name" content="${escapeHtml(siteName)}" />
     <meta property="og:type" content="${escapeHtml(ogType)}" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
@@ -154,11 +155,13 @@ function renderPage({ slug, section, data, body }) {
       <span>&copy; 2026 nozomitaguchi</span>
     </footer>
 
-    <script src="/article.js?v=creation-media-2"></script>
+    <script src="/article.js?v=site-name-1"></script>
   </body>
 </html>
 `;
 }
+
+const sitemapEntries = [];
 
 async function generateSection(section) {
   const sourceDir = path.join(rootDir, "content", section);
@@ -172,6 +175,7 @@ async function generateSection(section) {
     if (data.status && data.status !== "published") continue;
 
     await fs.writeFile(path.join(rootDir, section, `${slug}.html`), renderPage({ slug, section, data, body }));
+    sitemapEntries.push({ loc: `${siteUrl}/${section}/${slug}.html`, lastmod: data.updated || data.date || "" });
   }
 }
 
@@ -186,3 +190,21 @@ await generateSection("app");
 await generateSection("movie");
 
 await generateSection("novel");
+
+async function writeSitemap() {
+  const home = { loc: `${siteUrl}/`, lastmod: "" };
+  const entries = [home, ...sitemapEntries.sort((a, b) => a.loc.localeCompare(b.loc))];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries
+  .map((entry) => {
+    const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(entry.lastmod) ? `\n    <lastmod>${entry.lastmod}</lastmod>` : "";
+    return `  <url>\n    <loc>${escapeHtml(entry.loc)}</loc>${lastmod}\n  </url>`;
+  })
+  .join("\n")}
+</urlset>
+`;
+  await fs.writeFile(path.join(rootDir, "sitemap.xml"), xml);
+}
+
+await writeSitemap();

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://nozomitaguchi.github.io/sitemap.xml
 Sitemap: https://nozomitaguchi.github.io/songtree/sitemap.xml

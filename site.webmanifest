@@ -1,7 +1,7 @@
 {
   "name": "nozomitaguchi",
   "short_name": "nozomitaguchi",
-  "description": "Personal garden log for blog, works, and music.",
+  "description": "nozomitaguchi の作ったものの置き場。Web アプリ、動画、音楽、小説、技術ブログ。",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f4f0e7",

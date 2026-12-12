@@ -286,7 +286,7 @@ async function loadArticle() {
 
   const { data, body } = parseFrontmatter(await response.text());
   const title = data.title || "Untitled";
-  document.title = `${title} | おなかの上のパソコンより`;
+  document.title = `${title} | nozomitaguchi`;
   article.dataset.type = data.type || "blog";
   if (backNode) {
     backNode.textContent = data.type === "blog" ? "Blog" : "Creation";
