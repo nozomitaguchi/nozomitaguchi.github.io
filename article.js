@@ -1,4 +1,5 @@
 const posts = {
+  "boku-no-tame-no-boku-no-uta": "/content/blog/boku-no-tame-no-boku-no-uta.md",
   "ohanashi-tantei": "/content/app/ohanashi-tantei.md",
   songtree: "/content/music/songtree.md",
   "hokkaido-trip-en": "/content/blog/hokkaido-trip-en.md",
@@ -101,6 +102,9 @@ function renderList(lines) {
 }
 
 function renderMarkdown(markdown) {
+  // Only standalone links with a trusted template in the page can become cards.
+  const cards = new Map(Array.from(document.querySelectorAll("template[data-card-url]"),
+    (template) => [template.dataset.cardUrl, template.innerHTML.trim()]));
   const codeBlocks = [];
   const withoutCode = markdown.replace(/```([\s\S]*?)```/g, (_, code) => {
     const token = `@@CODE_BLOCK_${codeBlocks.length}@@`;
@@ -126,6 +130,9 @@ function renderMarkdown(markdown) {
       if (imageMatch) {
         return `<figure class="novel-hero"><img src="${escapeHtml(imageMatch[2])}" alt="${escapeHtml(imageMatch[1])}" loading="lazy" /></figure>`;
       }
+
+      const link = block.match(/^\[[^\]]+\]\((https?:\/\/[^)]+)\)$/);
+      if (link && cards.has(link[1])) return cards.get(link[1]);
 
       const openLink = block.match(/^\[([^\]]+を開く)\]\((https?:\/\/[^)]+)\)$/);
       if (openLink) {
@@ -288,7 +295,10 @@ async function loadArticle() {
   const title = data.title || "Untitled";
   document.title = `${title} | nozomitaguchi`;
   article.dataset.type = data.type || "blog";
-  if (backNode) {
+  if (backNode && data.type === "blog" && data.source === "other") {
+    backNode.textContent = "Lifelog";
+    backNode.href = "/#life-log";
+  } else if (backNode) {
     backNode.textContent = data.type === "blog" ? "Blog" : "Creation";
     backNode.href = data.type === "blog" ? "/#blog" : "/#archive";
   }

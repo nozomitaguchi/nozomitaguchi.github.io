@@ -61,6 +61,14 @@ const creationItems = [
 
 const writingItems = [
   {
+    kind: "other",
+    date: "2026.12",
+    title: "僕の為のボクノウタ",
+    note: "life log",
+    image: "./assets/boku-no-tame-no-boku-no-uta-watercolor.webp",
+    url: "./blog/boku-no-tame-no-boku-no-uta.html",
+  },
+  {
     kind: "zenn",
     date: "2026.02",
     title: "2026 年初頭における Scala オンボーディングのリアル",
