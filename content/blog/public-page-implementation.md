@@ -5,7 +5,7 @@ source: "zenn"
 date: "2023-04-01"
 displayDate: "2023.04"
 summary: "実装中に考えたことを外部ブログとして置いておく。"
-status: "published"
+status: "draft"
 tags: ["zenn", "implementation"]
 ---
 
