@@ -611,6 +611,18 @@ function initList() {
     document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
   }
 
+  // The share button of a phone's browser does not send the address on show but the page's
+  // canonical link, so a filtered list names itself there as well. The page is served with the
+  // plain address, and search engines, which do not pick filters, only ever read that one.
+  const canonical = document.querySelector('link[rel="canonical"]');
+  const plainAddress = canonical?.href;
+  function syncSharedAddress() {
+    if (!canonical) return;
+    const name = location.hash.slice(1);
+    const known = scopeOfFilter(name) || Object.values(sectionIds).includes(name);
+    canonical.href = plainAddress + (known ? `#${name}` : "");
+  }
+
   // Reads what the address asks for. /#app arrives with the apps picked. The names the sections
   // used to have (/#archive) still arrive at them. Returns the list whose filter changed, if any.
   function readAddress({ scroll }) {
@@ -656,6 +668,7 @@ function initList() {
   // Coming back or reloading, the browser puts the page where it was scrolled to: leave that alone.
   const arrival = window.navigation?.activation?.navigationType || performance.getEntriesByType?.("navigation")[0]?.type;
   readAddress({ scroll: !["traverse", "back_forward", "reload"].includes(arrival) });
+  syncSharedAddress();
   scopes.forEach((scope) => {
     const signature = gridSignature(scope);
     if (grids[scope].dataset.signature !== signature) {
@@ -677,12 +690,14 @@ function initList() {
       const { shown, total } = update(scope, { animate: event.detail > 0 });
       status.textContent = `${button.textContent.trim()}：${total}件中${shown}件を表示`;
       remember(addressOf(scope));
+      syncSharedAddress();
     });
   });
 
   // The address was changed by hand, or a link like /#music was followed on this page.
   window.addEventListener("hashchange", () => {
     const scope = readAddress({ scroll: true });
+    syncSharedAddress();
     if (!scope) return;
     syncFilterButtons(scope);
     update(scope, { animate: true });

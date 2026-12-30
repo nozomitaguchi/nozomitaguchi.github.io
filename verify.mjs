@@ -270,8 +270,12 @@ for (const screen of screens) {
     const names = await page.locator(`[data-scope="${scope}"][data-filter]`).evaluateAll((buttons) => buttons.map((button) => button.dataset.filter));
     const name = names.find((filter) => filter !== "all");
     if (name) {
+      // The canonical link is what a phone's share button sends: it follows the choice too.
+      const shares = (address) => settles(page, (wanted) => document.querySelector('link[rel="canonical"]').href === wanted, address);
+      expect(await shares(`${siteUrl}/`), "The top page, as it is opened, does not name itself as its canonical address.");
       await page.locator(`[data-scope="${scope}"][data-filter="${name}"]`).click();
       expect(await settles(page, (hash) => location.hash === hash, `#${name}`), `Choosing the ${scope} filter "${name}" does not put #${name} in the address.`);
+      expect(await shares(`${siteUrl}/#${name}`), `With the ${scope} filter "${name}" chosen, the share button of a phone would not send /#${name}.`);
     }
     await page.close();
 

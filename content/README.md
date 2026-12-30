@@ -125,7 +125,7 @@ ffmpeg -i demo.webm -frames:v 1 -c:v libwebp -q:v 86 demo-poster.webp
 ```
 
 - ファイルは `app/app-slug.html` のままです。GitHub Pages が `.html` なしの URL でも同じファイルを返します。`.html` 付きの古い URL で開いても同じページが出て、アドレス欄は `.html` なしに直ります。
-- 一覧の絞り込みにもアドレスがあります。`/#app` `/#movie` `/#music` `/#novel` は Creation、`/#zenn` などは Techblog をその種類で絞り込んだ状態で開きます。区切りは `/#creation` `/#lifelog` `/#techblog` です（前の `#archive` `#life-log` `#blog` も同じ場所に着きます）。
+- 一覧の絞り込みにもアドレスがあります。`/#app` `/#movie` `/#music` `/#novel` は Creation、`/#zenn` などは Techblog をその種類で絞り込んだ状態で開きます。区切りは `/#creation` `/#lifelog` `/#techblog` です（前の `#archive` `#life-log` `#blog` も同じ場所に着きます）。スマホの共有ボタンは `canonical` のアドレスを送るので、絞り込んでいるあいだはそこにも同じ `#` が付きます。
 - `/app/` `/movie/` `/music/` `/novel/` `/blog/` は、トップの一覧の該当する絞り込みに移動します。
 - どのページにも当たらないアドレスは `404.html` を表示します。末尾の `/` や大文字の違いだけなら、正しいページに移動します。
 - 各ページには `canonical`、OGP、Twitter Card のメタタグと、構造化データ（JSON-LD）を記事ごとに埋め込みます。
