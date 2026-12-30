@@ -4,18 +4,18 @@
 //   node verify.mjs          serves this folder itself and checks it
 //   node verify.mjs <url>    checks a copy that is already being served, e.g. http://localhost:8090/
 //
-// The browser part needs Playwright and Chrome. Playwright is looked for in the folder named by
-// PLAYWRIGHT_FROM, in this folder and in ~/marumaru-calculator; Chrome in CHROME_PATH and the
-// usual places. Screenshots are written to preview-<name>.png, which git ignores.
+// The browser part needs Playwright and Chrome (see scripts/browser.mjs for where they are
+// looked for). Screenshots are written to preview-<name>.png, which git ignores.
 // The exit code is 1 when a check fails.
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { launchBrowser } from "./scripts/browser.mjs";
+import { readImageSize } from "./scripts/pictures.mjs";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -29,8 +29,24 @@ const expect = (condition, message) => {
 // ---------------------------------------------------------------------------------------
 // Files
 
+const siteUrl = "https://nozomitaguchi.github.io";
+
 const build = spawnSync(process.execPath, [path.join(rootDir, "scripts/generate-pages.mjs"), "--check"], { encoding: "utf8" });
 expect(build.status === 0, `The generated pages are out of date.\n${build.stdout.trim()}`);
+const share = spawnSync(process.execPath, [path.join(rootDir, "scripts/make-share-images.mjs"), "--check"], { encoding: "utf8" });
+expect(share.status === 0, `The share pictures are out of date.\n${share.stdout.trim()}`);
+
+// The file that answers an address, the way GitHub Pages picks it: "/app/x" is app/x.html
+// and "/app/" is app/index.html.
+const isFile = (file) => fs.existsSync(file) && fs.statSync(file).isFile();
+function fileFor(pathname) {
+  const wanted = path.join(rootDir, decodeURIComponent(pathname));
+  if (!wanted.startsWith(rootDir)) return null;
+  if (pathname.endsWith("/")) return isFile(path.join(wanted, "index.html")) ? path.join(wanted, "index.html") : null;
+  return [wanted, `${wanted}.html`].find(isFile) || null;
+}
+// The address a page is published at: no "index.html" and no ".html".
+const addressOf = (page) => (page === "index.html" ? "/" : `/${page.replace(/\.html$/, "")}`);
 
 // The top page and the article pages the generator wrote, one per published Markdown file.
 const pages = ["index.html"];
@@ -57,34 +73,71 @@ for (const page of pages) {
     // /songtree/... and the like are other repositories published under the same address.
     const [, top] = url.pathname.split("/");
     if (top && !fs.existsSync(path.join(rootDir, top))) continue;
-    const file = path.join(rootDir, decodeURIComponent(url.pathname), url.pathname.endsWith("/") ? "index.html" : "");
-    expect(fs.existsSync(file), `${page} points to ${link}, which does not exist.`);
+    expect(fileFor(url.pathname), `${page} points to ${link}, which does not exist.`);
   }
 }
+
+// What search engines and link previews read from a page: where it lives, what it is about,
+// and a picture of the size the previews are made for.
+for (const page of pages) {
+  const html = fs.readFileSync(path.join(rootDir, page), "utf8");
+  const read = (pattern) => (html.match(pattern)?.[1] ?? "").replaceAll("&amp;", "&");
+  // The content of <meta name="..."> or <meta property="...">, however the tag is laid out.
+  const meta = (name) => read(new RegExp(`<meta\\s+(?:name|property)="${name}"\\s+content="([^"]*)"`));
+  const address = `${siteUrl}${addressOf(page)}`;
+
+  expect(read(/<link rel="canonical" href="([^"]*)"/) === address, `${page}: the canonical address is not ${address}.`);
+  expect(meta("og:url") === address, `${page}: og:url is not ${address}.`);
+  expect(read(/<title>([^<]*)<\/title>/).trim() !== "", `${page}: no title.`);
+  const description = meta("description");
+  expect(description.length >= 15 && description.length <= 140, `${page}: the description is ${description.length} characters long. 15 to 140 fit a search result.`);
+  for (const name of ["og:site_name", "og:locale", "og:type", "og:title", "og:description", "og:image:alt", "twitter:card", "twitter:site", "twitter:title", "twitter:description"]) {
+    expect(meta(name) !== "", `${page}: no ${name}.`);
+  }
+
+  const picture = meta("og:image");
+  expect(meta("twitter:image") === picture, `${page}: twitter:image differs from og:image.`);
+  const pictureFile = picture.startsWith(`${siteUrl}/`) ? fileFor(new URL(picture).pathname) : null;
+  const pictureSize = pictureFile ? readImageSize(fs.readFileSync(pictureFile)) : null;
+  // PNG or JPEG: not every site that shows link previews reads WebP.
+  expect(
+    pictureSize?.width === 1200 && pictureSize?.height === 630 && /\.(png|jpe?g)$/.test(pictureFile),
+    `${page}: the share picture (${picture}) is not a 1200x630 PNG or JPEG of this site.`
+  );
+  expect(meta("og:image:width") === "1200" && meta("og:image:height") === "630", `${page}: og:image:width and og:image:height do not say 1200 and 630.`);
+
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  expect(blocks.length > 0, `${page}: no structured data.`);
+  for (const [, json] of blocks) {
+    try {
+      JSON.parse(json);
+    } catch (error) {
+      expect(false, `${page}: the structured data does not parse (${error.message}).`);
+    }
+  }
+}
+
+// The sitemap lists every page, by the address it is published at, and nothing that is gone.
+const listed = [...fs.readFileSync(path.join(rootDir, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, address]) => address);
+for (const page of pages) expect(listed.includes(`${siteUrl}${addressOf(page)}`), `sitemap.xml does not list ${siteUrl}${addressOf(page)}.`);
+for (const address of listed) expect(address.startsWith(`${siteUrl}/`) && fileFor(new URL(address).pathname), `sitemap.xml lists ${address}, which does not exist.`);
+
+// The icons a page and the manifest name are there, in the sizes they say.
+const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, "site.webmanifest"), "utf8"));
+for (const icon of manifest.icons) {
+  const file = path.join(rootDir, icon.src);
+  const size = isFile(file) ? readImageSize(fs.readFileSync(file)) : null;
+  expect(size && `${size.width}x${size.height}` === icon.sizes, `site.webmanifest names ${icon.src} as ${icon.sizes}, which it is not.`);
+}
+for (const size of ["192x192", "512x512"]) expect(manifest.icons.some((icon) => icon.sizes === size), `site.webmanifest has no ${size} icon.`);
+expect(isFile(path.join(rootDir, "favicon.ico")), "There is no favicon.ico at the top of the site.");
 
 // ---------------------------------------------------------------------------------------
 // Browser
 
-function loadPlaywright() {
-  const places = [process.env.PLAYWRIGHT_FROM, rootDir, path.join(os.homedir(), "marumaru-calculator")].filter(Boolean);
-  for (const place of places) {
-    try {
-      return createRequire(path.join(place, "package.json"))("playwright");
-    } catch {
-      // Not there: try the next place.
-    }
-  }
-  throw new Error(`Playwright was not found in ${places.join(", ")}. Set PLAYWRIGHT_FROM to a folder that has it installed.`);
-}
-
-const chromePath = [
-  process.env.CHROME_PATH,
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-].find((candidate) => candidate && fs.existsSync(candidate));
-
-// A plain file server for this folder, used when no address was given.
+// A file server for this folder, used when no address was given. It answers the way GitHub
+// Pages does: "/app/x" is app/x.html, "/app" goes on to "/app/", and an address that leads
+// nowhere gets 404.html.
 function serve() {
   const types = {
     ".html": "text/html; charset=utf-8",
@@ -103,14 +156,16 @@ function serve() {
     ".mp3": "audio/mpeg",
   };
   const server = http.createServer((request, response) => {
-    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const file = path.join(rootDir, pathname, pathname.endsWith("/") ? "index.html" : "");
-    if (!file.startsWith(rootDir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      response.writeHead(404).end("Not found");
+    const { pathname, search } = new URL(request.url, "http://localhost");
+    const found = fileFor(pathname);
+    if (!found && !pathname.endsWith("/") && fileFor(`${pathname}/`)) {
+      response.writeHead(301, { location: `${pathname}/${search}` }).end();
       return;
     }
-    response.writeHead(200, { "content-type": types[path.extname(file)] || "application/octet-stream" });
-    fs.createReadStream(file).pipe(response);
+    const file = found || path.join(rootDir, "404.html");
+    response.writeHead(found ? 200 : 404, { "content-type": types[path.extname(file)] || "application/octet-stream" });
+    if (request.method === "HEAD") response.end();
+    else fs.createReadStream(file).pipe(response);
   });
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
 }
@@ -118,8 +173,7 @@ function serve() {
 const server = process.argv[2] ? null : await serve();
 const url = process.argv[2] ? new URL(process.argv[2]).href : `http://127.0.0.1:${server.address().port}/`;
 
-const { chromium } = loadPlaywright();
-const browser = await chromium.launch({ executablePath: chromePath, headless: true });
+const browser = await launchBrowser();
 
 const gridIds = { creation: "#creationGrid", lifeLog: "#lifeLogGrid", writing: "#writingGrid" };
 // A card that is fading out after a filter change is still in the page for a moment, marked inert.
@@ -196,6 +250,80 @@ for (const screen of screens) {
   result.errors = errors;
   results.push(result);
   await page.close();
+}
+
+// Addresses. Each filter has one, the addresses the site used before still lead somewhere, and
+// an address that leads nowhere gets the site's own "not found" page.
+{
+  const context = await browser.newContext({ viewport: screens[0].viewport });
+  const at = (address) => new URL(address, url).href;
+  const open = async (address) => {
+    const page = await context.newPage();
+    const response = await page.goto(at(address), { waitUntil: "load" });
+    return { page, status: response?.status() };
+  };
+  const settles = (page, check, argument) => page.waitForFunction(check, argument, { timeout: 5000 }).then(() => true, () => false);
+
+  // Choosing a filter writes it to the address, and opening that address chooses the filter.
+  for (const [scope, sectionId] of Object.entries({ creation: "creation", lifeLog: "lifelog", writing: "techblog" })) {
+    const { page } = await open("/");
+    const names = await page.locator(`[data-scope="${scope}"][data-filter]`).evaluateAll((buttons) => buttons.map((button) => button.dataset.filter));
+    const name = names.find((filter) => filter !== "all");
+    if (name) {
+      await page.locator(`[data-scope="${scope}"][data-filter="${name}"]`).click();
+      expect(await settles(page, (hash) => location.hash === hash, `#${name}`), `Choosing the ${scope} filter "${name}" does not put #${name} in the address.`);
+    }
+    await page.close();
+
+    for (const filter of names.filter((filter) => filter !== "all")) {
+      const { page: filtered } = await open(`/#${filter}`);
+      const wanted = matching(scope, filter).slice(0, itemsPerLoad[scope]).map((item) => item.title);
+      const shown = await settles(
+        filtered,
+        ({ grid, titles }) => Array.from(document.querySelectorAll(`${grid} .archive-card:not([hidden]):not([inert]) strong`), (title) => title.textContent).join("|") === titles,
+        { grid: gridIds[scope], titles: wanted.join("|") }
+      );
+      expect(shown, `/#${filter} does not show the ${scope} cards of that kind.`);
+      await filtered.close();
+    }
+
+    const { page: section } = await open(`/#${sectionId}`);
+    expect(await section.locator(`#${sectionId}`).count(), `There is no section with the id ${sectionId}.`);
+    await section.close();
+  }
+
+  // The names the sections had before.
+  for (const [before, now] of Object.entries({ archive: "creation", "life-log": "lifelog", blog: "techblog" })) {
+    const { page } = await open(`/#${before}`);
+    expect(await settles(page, (hash) => location.hash === hash, `#${now}`), `/#${before} does not lead to #${now}.`);
+    await page.close();
+  }
+
+  // "/app/" and the like lead to that list on the top page.
+  for (const [section, hash] of Object.entries({ app: "#app", movie: "#movie", music: "#music", novel: "#novel", blog: "#lifelog" })) {
+    const { page } = await open(`/${section}/`);
+    expect(await settles(page, (wanted) => location.pathname === "/" && location.hash === wanted, hash), `/${section}/ does not lead to /${hash}.`);
+    await page.close();
+  }
+
+  const article = pages.find((page) => page !== "index.html");
+  if (article) {
+    // An article opened by its old address, with ".html", shows and takes the address without it.
+    const { page, status } = await open(`/${article}`);
+    const tidied = await settles(page, (wanted) => location.pathname === wanted, addressOf(article));
+    expect(status === 200 && tidied, `/${article} does not show the article at ${addressOf(article)}.`);
+    await page.close();
+
+    // A slip in an address (a slash at the end, capital letters) still finds the page.
+    const slipped = await open(`${addressOf(article).toUpperCase()}/`);
+    expect(await settles(slipped.page, (wanted) => location.pathname === wanted, addressOf(article)), `${addressOf(article).toUpperCase()}/ does not lead to ${addressOf(article)}.`);
+    await slipped.page.close();
+  }
+
+  const lost = await open("/no-such-page");
+  expect(lost.status === 404 && (await lost.page.locator("main h1").count()) === 1 && (await lost.page.locator('main a[href="/"]').count()) > 0, "An address that leads nowhere does not get the \"not found\" page with a way back.");
+  await lost.page.close();
+  await context.close();
 }
 
 // Without JavaScript the cards and the articles are still there, because they are in the HTML.

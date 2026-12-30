@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 
+# Works that live under this host list their sitemaps here too:
+# a robots.txt only counts at the top of a host.
 Sitemap: https://nozomitaguchi.github.io/sitemap.xml
 Sitemap: https://nozomitaguchi.github.io/songtree/sitemap.xml
+Sitemap: https://nozomitaguchi.github.io/ohanashi-tantei/sitemap.xml
+Sitemap: https://nozomitaguchi.github.io/yubisaki-canvas/sitemap.xml

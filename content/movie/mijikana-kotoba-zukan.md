@@ -1,5 +1,6 @@
 ---
 title: "みぢかなことば図鑑"
+shareTitle: "みぢかな/ことば図鑑"
 type: "movie"
 heroYoutubeId: "l1gHPZ4Jv8M"
 thumbnail: "./assets/creation/mijikana-kotoba-zukan.webp"

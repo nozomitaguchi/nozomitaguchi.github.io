@@ -274,9 +274,9 @@ function buildArticle(source, context = {}) {
   const isLifelog = type === "blog" && data.source === "other";
   const content = stripLeadingTitle(body, title);
 
-  let back = { label: "Blog", href: "/#blog" };
-  if (isCreation) back = { label: "Creation", href: "/#archive" };
-  else if (isLifelog) back = { label: "Lifelog", href: "/#life-log" };
+  let back = { label: "Blog", href: "/#techblog" };
+  if (isCreation) back = { label: "Creation", href: "/#creation" };
+  else if (isLifelog) back = { label: "Lifelog", href: "/#lifelog" };
 
   let hero = "";
   let heroKey = "";
@@ -292,7 +292,7 @@ function buildArticle(source, context = {}) {
   }
 
   const footer =
-    isLifelog && data.moreLink === true ? '<a class="article-back lifelog-more" href="/#life-log">ほかのライフログを読む ↗</a>' : "";
+    isLifelog && data.moreLink === true ? '<a class="article-back lifelog-more" href="/#lifelog">ほかのライフログを読む ↗</a>' : "";
 
   return { data, title, type, back, hero, heroKey, body: html, footer, sourceHash: hashText(markdown) };
 }
@@ -304,12 +304,28 @@ function initArticlePage() {
   const article = document.querySelector(".article-view");
   if (!article) return;
 
+  tidyAddress();
   linkHeroToCard(article);
   watchHero(article);
   enhanceVideos(article);
   enhanceYoutube(article);
   bindBackLinks(article);
   refreshIfStale(article);
+}
+
+// An article's address has no ".html" (GitHub Pages serves app/x.html at /app/x). Links from
+// before that still arrive with it and get the same page: show the short address for it, so
+// that is the one that gets copied and shared. Only where the short one is really served (a
+// plain file server may not), which one small request finds out.
+function tidyAddress() {
+  if (!/\.html$/.test(location.pathname) || !/^https?:$/.test(location.protocol)) return;
+  const short = location.pathname.replace(/\.html$/, "");
+  fetch(short, { method: "HEAD", priority: "low" })
+    .then((response) => {
+      if (!response.ok || !/\.html$/.test(location.pathname)) return;
+      history.replaceState(history.state, "", `${short}${location.search}${location.hash}`);
+    })
+    .catch(() => {});
 }
 
 function prefersReducedMotion() {

@@ -30,6 +30,9 @@
 }
 
 html {
+  /* A page shorter than the window (the "not found" page) still fills it, so the background
+     runs once from top to bottom instead of starting again under the footer. */
+  min-height: 100%;
   scroll-behavior: smooth;
 }
 

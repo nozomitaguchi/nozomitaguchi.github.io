@@ -5,14 +5,14 @@ const creationItems = [
     title: "songs by nozomitaguchi",
     note: "子どもたちと一緒に歌いたくて、自作曲をミュージックビデオに。",
     image: "./assets/creation/taguchi-ke-no-uta.webp",
-    url: "./music/taguchi-ke-no-uta.html",
+    url: "./music/taguchi-ke-no-uta",
   },
   {
     kind: "app",
     title: "まるまる電卓",
     note: "丸のまとまりを見ながら、たし算やかけ算で遊べる電卓。",
     image: "./assets/creation/calculator.webp",
-    url: "./app/marumaru-calculator.html",
+    url: "./app/marumaru-calculator",
   },
   {
     kind: "movie",
@@ -20,42 +20,42 @@ const creationItems = [
     title: "みのまわり図鑑",
     note: "身近な「どうして？」を、親子で楽しめる動画とWeb図鑑に。",
     image: "./assets/creation/encyclopedia.webp",
-    url: "./movie/minomawari-zukan.html",
+    url: "./movie/minomawari-zukan",
   },
   {
     kind: "movie",
     title: "みぢかなことば図鑑",
     note: "ことわざや慣用句、ふだん使うことばの由来を親子で楽しむ動画図鑑。",
     image: "./assets/creation/mijikana-kotoba-zukan.webp",
-    url: "./movie/mijikana-kotoba-zukan.html",
+    url: "./movie/mijikana-kotoba-zukan",
   },
   {
     kind: "music",
     title: "Songtree",
     note: "バンドごとに枝分かれする年表で、これまでに作った曲をたどる。",
     image: "./assets/creation/songtree.webp",
-    url: "./music/songtree.html",
+    url: "./music/songtree",
   },
   {
     kind: "novel",
     title: "バイブライティング（小説）",
     note: "歌詞や物語のアイデアから、AIと書いた小説『FINDER』と『モノクロ』。",
     image: "./assets/creation/novels.webp",
-    url: "./novel/vibe-writing.html",
+    url: "./novel/vibe-writing",
   },
   {
     kind: "app",
     title: "ゆびさきキャンバス",
     note: "画面を指でなぞって、色や線で遊べる子ども向けのキャンバス。",
     image: "./assets/creation/canvas-card.webp",
-    url: "./app/yubisaki-canvas.html",
+    url: "./app/yubisaki-canvas",
   },
   {
     kind: "app",
     title: "おはなし探偵",
     note: "お話を読んで、どんな式になるか考える算数の文章題アプリ。",
     image: "./assets/creation/detective.webp",
-    url: "./app/ohanashi-tantei.html",
+    url: "./app/ohanashi-tantei",
   },
 ];
 
@@ -66,7 +66,7 @@ const writingItems = [
     title: "僕の為のボクノウタ",
     note: "life log",
     image: "./assets/boku-no-tame-no-boku-no-uta-watercolor.webp",
-    url: "./blog/boku-no-tame-no-boku-no-uta.html",
+    url: "./blog/boku-no-tame-no-boku-no-uta",
   },
   {
     kind: "zenn",
@@ -170,7 +170,7 @@ const writingItems = [
     title: "北海道旅行に至る縁",
     note: "life log",
     image: "./assets/hokkaido-trip-en-watercolor.webp",
-    url: "./blog/hokkaido-trip-en.html",
+    url: "./blog/hokkaido-trip-en",
   },
   {
     kind: "other",
@@ -178,7 +178,7 @@ const writingItems = [
     title: "娘の保育園の連絡帳で振り返る2023年",
     note: "life log",
     image: "./assets/childcare-note-2023-watercolor.webp",
-    url: "./blog/childcare-note-2023.html",
+    url: "./blog/childcare-note-2023",
   },
   {
     kind: "other",
@@ -186,7 +186,7 @@ const writingItems = [
     title: "引越しと転職",
     note: "life log",
     image: "./assets/moving-and-job-change-watercolor.webp",
-    url: "./blog/moving-and-job-change.html",
+    url: "./blog/moving-and-job-change",
   },
   {
     kind: "qiita",
@@ -355,6 +355,23 @@ function archiveKinds(item) {
   return [item.kind, ...(item.additionalKinds || [])];
 }
 
+// A page of this site is linked to without ".html": GitHub Pages serves app/x.html at /app/x.
+// The lists above may still name the file, and old links do: both mean the same page.
+function cleanUrl(url) {
+  return /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : url.replace(/\.html(?=$|[?#])/, "");
+}
+
+// The path a link to a page of this site leads to, whichever way the link is written.
+function pagePath(url) {
+  return cleanUrl(String(url || ""))
+    .replace(/[?#].*$/, "")
+    .replace(/^\.?\/?/, "/");
+}
+
+function samePage(a, b) {
+  return pagePath(a) === pagePath(b);
+}
+
 // `media(url)` returns { width, height } when the caller knows the image (the generator does).
 function renderCard(item, index, scope, media) {
   const kindLabels = archiveKinds(item)
@@ -378,7 +395,7 @@ function renderCard(item, index, scope, media) {
   const hidden = index < itemsPerLoad[scope] ? "" : " hidden";
 
   return (
-    `<a class="archive-card" data-kind="${escapeHtml(item.kind)}" href="${escapeHtml(item.url)}"${hidden}>` +
+    `<a class="archive-card" data-kind="${escapeHtml(item.kind)}" href="${escapeHtml(cleanUrl(item.url))}"${hidden}>` +
     thumbnail +
     `<span class="archive-kind">${kindLabels}</span>` +
     date +
@@ -419,6 +436,9 @@ function initList() {
   const scopes = Object.keys(grids).filter((scope) => grids[scope]);
   const filters = { creation: "all", lifeLog: "all", writing: "all" };
   const counts = { ...itemsPerLoad };
+  // The id of the section each list sits in (/#lifelog), and the ids they had before.
+  const sectionIds = { creation: "creation", lifeLog: "lifelog", writing: "techblog" };
+  const formerSectionIds = { archive: "creation", "life-log": "lifelog", blog: "techblog" };
   const leaving = new Map();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -563,12 +583,60 @@ function initList() {
     return { ...result, entering };
   }
 
-  function remember() {
+  // Keeps what the lists show for this entry of the tab's history. With `address`, the address
+  // bar changes to it as well (nothing is loaded).
+  function remember(address) {
     try {
-      history.replaceState({ ...history.state, list: { filters, counts } }, "");
+      history.replaceState({ ...history.state, list: { filters, counts } }, "", address);
     } catch {
       // Without it the list simply starts from the beginning after a reload.
     }
+  }
+
+  // A filter shows in the address (/#app), so a filtered list can be linked to. Back on "All",
+  // the address names the section, or nothing for the section the page starts with.
+  function addressOf(scope) {
+    let name = filters[scope];
+    if (name === "all") name = scope === scopes[0] ? "" : sectionIds[scope];
+    return `${location.pathname}${location.search}${name ? `#${name}` : ""}`;
+  }
+
+  // The list that has a filter of this name: "app" is one of Creation's, "zenn" one of Techblog's.
+  function scopeOfFilter(name) {
+    if (!name || name === "all") return undefined;
+    return scopes.find((scope) => document.querySelector(`[data-scope="${scope}"][data-filter="${CSS.escape(name)}"]`));
+  }
+
+  function showSection(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
+  }
+
+  // Reads what the address asks for. /#app arrives with the apps picked. The names the sections
+  // used to have (/#archive) still arrive at them. Returns the list whose filter changed, if any.
+  function readAddress({ scroll }) {
+    let name = "";
+    try {
+      name = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return false;
+    }
+    if (formerSectionIds[name]) {
+      const id = formerSectionIds[name];
+      try {
+        history.replaceState(history.state, "", `#${id}`);
+      } catch {
+        // The old name stays in the address; the section is shown all the same.
+      }
+      if (scroll) showSection(id);
+      return false;
+    }
+    const scope = scopeOfFilter(name);
+    if (!scope) return false;
+    if (scroll && scope !== scopes[0]) showSection(sectionIds[scope]);
+    if (filters[scope] === name) return false;
+    filters[scope] = name;
+    counts[scope] = itemsPerLoad[scope];
+    return scope;
   }
 
   // Coming back to the list, show it as it was left.
@@ -585,6 +653,9 @@ function initList() {
   }
 
   restore();
+  // Coming back or reloading, the browser puts the page where it was scrolled to: leave that alone.
+  const arrival = window.navigation?.activation?.navigationType || performance.getEntriesByType?.("navigation")[0]?.type;
+  readAddress({ scroll: !["traverse", "back_forward", "reload"].includes(arrival) });
   scopes.forEach((scope) => {
     const signature = gridSignature(scope);
     if (grids[scope].dataset.signature !== signature) {
@@ -605,8 +676,17 @@ function initList() {
       // event.detail is 0 for a keyboard press: answer that at once, without motion.
       const { shown, total } = update(scope, { animate: event.detail > 0 });
       status.textContent = `${button.textContent.trim()}：${total}件中${shown}件を表示`;
-      remember();
+      remember(addressOf(scope));
     });
+  });
+
+  // The address was changed by hand, or a link like /#music was followed on this page.
+  window.addEventListener("hashchange", () => {
+    const scope = readAddress({ scroll: true });
+    if (!scope) return;
+    syncFilterButtons(scope);
+    update(scope, { animate: true });
+    remember();
   });
 
   document.querySelectorAll("[data-more-scope]").forEach((button) => {
@@ -626,10 +706,12 @@ function initList() {
   prefetchOnIntent();
 }
 
+// The path of a page of this site, without ".html" (an old link and a new one name the same
+// page). Empty for other sites.
 function sameDocumentPath(url) {
   try {
     const parsed = new URL(url, location.href);
-    return parsed.origin === location.origin ? parsed.pathname : "";
+    return parsed.origin === location.origin ? pagePath(parsed.pathname) : "";
   } catch {
     return "";
   }
@@ -640,7 +722,7 @@ function sameDocumentPath(url) {
 function bindCardTransitions() {
   const cardFor = (url) => {
     const path = sameDocumentPath(url);
-    if (!path || path === location.pathname) return null;
+    if (!path || path === sameDocumentPath(location.href)) return null;
     return Array.from(document.querySelectorAll("a.archive-card")).find((card) => sameDocumentPath(card.href) === path) || null;
   };
   const mark = (card) => {
@@ -748,7 +830,7 @@ function prefetchOnIntent() {
 
 // Node (the page generator) takes the renderer; the browser starts the page.
 if (typeof module === "object" && module.exports) {
-  module.exports = { itemGroups, itemsPerLoad, archiveKinds, renderGrid, gridSignature, moreButtonLabel, hashText };
+  module.exports = { itemGroups, itemsPerLoad, archiveKinds, labels, cleanUrl, pagePath, samePage, renderGrid, gridSignature, moreButtonLabel, hashText };
 } else {
   initList();
 }
