@@ -9,6 +9,8 @@ status: "published"
 tags: ["life log", "AI", "創作"]
 thumbnail: "/assets/boku-no-tame-no-boku-no-uta-watercolor.webp"
 heroImageAlt: "木のテーブルに置いたノートパソコンと左右に分かれたキーボードの水彩画"
+styles: ["/blog/work-cards.css"]
+moreLink: true
 ---
 
 # 僕の為のボクノウタ
