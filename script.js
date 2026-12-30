@@ -278,19 +278,16 @@ const writingItems = [
   },
 ];
 
-const grids = {
-  creation: document.querySelector("#creationGrid"),
-  lifeLog: document.querySelector("#lifeLogGrid"),
-  writing: document.querySelector("#writingGrid"),
-};
-
-const lifeLogItems = writingItems.filter((item) => item.kind === "other");
-const blogItems = writingItems.filter((item) => item.kind !== "other");
+// Everything below turns the two lists above into the cards on the top page.
+//
+// The cards are written into index.html ahead of time by scripts/generate-pages.mjs, which
+// loads this file for renderGrid(). In the browser the same function runs only when the lists
+// above no longer match what index.html holds (they were edited without regenerating it).
 
 const itemGroups = {
   creation: creationItems,
-  lifeLog: lifeLogItems,
-  writing: blogItems,
+  lifeLog: writingItems.filter((item) => item.kind === "other"),
+  writing: writingItems.filter((item) => item.kind !== "other"),
 };
 
 const itemsPerLoad = {
@@ -299,16 +296,11 @@ const itemsPerLoad = {
   writing: 6,
 };
 
-const activeFilters = {
-  creation: "all",
-  lifeLog: "all",
-  writing: "all",
-};
-
-const visibleCounts = {
-  creation: itemsPerLoad.creation,
-  lifeLog: itemsPerLoad.lifeLog,
-  writing: itemsPerLoad.writing,
+// The first rows of the first section are on screen at once. Later images wait until they are near.
+const eagerImages = {
+  creation: 6,
+  lifeLog: 0,
+  writing: 0,
 };
 
 const labels = {
@@ -324,170 +316,439 @@ const labels = {
 };
 
 const icons = {
-  movie: `
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <rect x="3" y="5" width="18" height="14" rx="3" />
-      <path d="m10 9 5 3-5 3V9Z" />
-    </svg>
-  `,
-  app: `
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <rect x="5" y="4" width="14" height="16" rx="3" />
-      <path d="M9 8h6M9 12h6M9 16h3" />
-    </svg>
-  `,
-  docswell: `
-    <svg class="service-docswell" aria-hidden="true" viewBox="0 0 24 24">
-      <rect x="4" y="5" width="16" height="12" rx="2.5" />
-      <path d="M8 20h8M10 17v3M14 17v3" />
-    </svg>
-  `,
-  hatena: `
-    <svg class="service-icon service-hatena" aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 4.3 7.8 10l.8 8.1c2.2.8 4.6.8 6.8 0l.8-8.1L12 4.3Z" />
-      <path d="M12 4.3v9.1" />
-      <circle cx="12" cy="13.7" r="1.2" />
-    </svg>
-  `,
-  other: `
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v14H7.5A2.5 2.5 0 0 0 5 20.5v-14Z" />
-      <path d="M8 8h7M8 12h6" />
-    </svg>
-  `,
-  music: `
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M9 18V6l10-2v12" />
-      <circle cx="7" cy="18" r="3" />
-      <circle cx="17" cy="16" r="3" />
-    </svg>
-  `,
-  novel: `
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M12 5c-2.1-1.3-5-1.5-8-.7v14c3-.8 5.9-.6 8 .7 2.1-1.3 5-1.5 8-.7v-14c-3-.8-5.9-.6-8 .7Z" />
-      <path d="M12 5v14" />
-    </svg>
-  `,
-  qiita: `
-    <svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="8" />
-      <path d="M15.8 15.8 19 19" />
-      <path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" />
-      <path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" />
-    </svg>
-  `,
-  zenn: `
-    <svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M5 19 13 5h4L9 19H5Z" />
-      <path d="M14 19 20 8h-3l-6 11h3Z" />
-    </svg>
-  `,
+  movie: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3V9Z" /></svg>',
+  app: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>',
+  docswell:
+    '<svg class="service-docswell" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2.5" /><path d="M8 20h8M10 17v3M14 17v3" /></svg>',
+  hatena:
+    '<svg class="service-icon service-hatena" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 4.3 7.8 10l.8 8.1c2.2.8 4.6.8 6.8 0l.8-8.1L12 4.3Z" /><path d="M12 4.3v9.1" /><circle cx="12" cy="13.7" r="1.2" /></svg>',
+  other:
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v14H7.5A2.5 2.5 0 0 0 5 20.5v-14Z" /><path d="M8 8h7M8 12h6" /></svg>',
+  music:
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="7" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>',
+  novel:
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5c-2.1-1.3-5-1.5-8-.7v14c3-.8 5.9-.6 8 .7 2.1-1.3 5-1.5 8-.7v-14c-3-.8-5.9-.6-8 .7Z" /><path d="M12 5v14" /></svg>',
+  qiita:
+    '<svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg>',
+  zenn: '<svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg>',
 };
 
-function resolveThumbnail(item) {
-  if (item.image?.startsWith("./assets/")) return item.image;
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
 
-  if (item.kind === "zenn") {
-    return /バッチ|ロギング|チュートリアル|オンボーディング|リーダー/.test(item.title)
-      ? "./assets/thumb-zenn-workflow.svg"
-      : "./assets/thumb-zenn-article.svg";
+// 32-bit FNV-1a, the same function as in article.js.
+function hashText(text) {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
   }
-  if (item.kind === "qiita") {
-    if (/Kotlin/.test(item.title)) {
-      return "./assets/thumb-qiita-kotlin-scala.svg";
-    }
-    if (/Ior/.test(item.title)) return "./assets/qiita-cats-ior.jpg";
-    if (/Parallel/.test(item.title)) return "./assets/qiita-cats-parallel.jpg";
-    if (/Validated/.test(item.title)) return "./assets/qiita-cats-validated.jpg";
-    if (/NonEmptyList/.test(item.title)) return "./assets/qiita-cats-non-empty-list.jpg";
-    if (/Foldable|Reducible|Traverse|TraverseFilter/.test(item.title)) {
-      return "./assets/qiita-cats-foldable-traverse.jpg";
-    }
-    if (/Semigroup|Monoid/.test(item.title)) return "./assets/qiita-cats-semigroup-monoid.jpg";
-    if (/ApplicativeError|MonadError/.test(item.title)) {
-      return "./assets/qiita-cats-applicative-error.jpg";
-    }
-    if (/Functor|Apply|Applicative|FlatMap/.test(item.title)) {
-      return "./assets/qiita-cats-functor-applicative.jpg";
-    }
-    return "./assets/thumb-qiita-functions.svg";
-  }
-  if (item.kind === "hatena") {
-    if (/Scala With Cats/.test(item.title)) return "./assets/cats-fp-concepts.png";
-    return "./assets/thumb-qiita-functions.svg";
-  }
-  if (item.image) return item.image;
-  return "";
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
 function archiveKinds(item) {
   return [item.kind, ...(item.additionalKinds || [])];
 }
 
-function renderArchive(scope, filter = "all") {
-  const items = itemGroups[scope];
-  const filteredItems = filter === "all" ? items : items.filter((item) => archiveKinds(item).includes(filter));
-  const visibleItems = filteredItems.slice(0, visibleCounts[scope]);
-  const moreButton = document.querySelector(`[data-more-scope="${scope}"]`);
-  const hiddenItemCount = Math.max(filteredItems.length - visibleItems.length, 0);
-  const nextItemCount = Math.min(itemsPerLoad[scope], hiddenItemCount);
+// `media(url)` returns { width, height } when the caller knows the image (the generator does).
+function renderCard(item, index, scope, media) {
+  const kindLabels = archiveKinds(item)
+    .map((kind) => `${icons[kind] || ""}<span>${escapeHtml(labels[kind] || kind)}</span>`)
+    .join(" ");
 
-  if (moreButton) {
-    moreButton.hidden = hiddenItemCount === 0;
-    moreButton.textContent = `Load ${nextItemCount} more`;
-    moreButton.setAttribute("aria-label", `さらに${nextItemCount}件を表示`);
+  let thumbnail = '<span class="archive-thumb" aria-hidden="true"></span>';
+  if (item.image) {
+    const size = media?.(item.image);
+    const sizeAttributes = size ? ` width="${size.width}" height="${size.height}"` : "";
+    let loading = ' loading="lazy" decoding="async"';
+    if (index < eagerImages[scope]) loading = index === 0 ? ' fetchpriority="high"' : "";
+    // The title is right there as text, so the picture needs no alternative of its own.
+    thumbnail = `<img class="archive-thumb" src="${escapeHtml(item.image)}" alt=""${sizeAttributes}${loading} />`;
   }
 
-  grids[scope].innerHTML = visibleItems
-    .map((item) => {
-      const tagName = "a";
-      const attributes = `href="${item.url}"`;
-      const kindLabels = archiveKinds(item)
-        .map((kind) => `${icons[kind]}<span>${labels[kind]}</span>`)
-        .join(" ");
-      const resolvedThumbnail = resolveThumbnail(item);
-      const thumbnail = resolvedThumbnail
-        ? `<img class="archive-thumb" src="${resolvedThumbnail}" alt="${item.title}" />`
-        : '<span class="archive-thumb" aria-hidden="true"></span>';
+  const date = item.date
+    ? `<time class="archive-date" datetime="${escapeHtml(item.date.replace(".", "-"))}">${escapeHtml(item.date)}</time>`
+    : "";
+  const note = item.note ? `<small>${escapeHtml(item.note)}</small>` : "";
+  const hidden = index < itemsPerLoad[scope] ? "" : " hidden";
 
-      return `
-        <${tagName} class="archive-card" data-kind="${item.kind}" ${attributes}>
-          ${thumbnail}
-          <span class="archive-kind">${kindLabels}</span>
-          ${item.date ? `<time class="archive-date" datetime="${item.date}">${item.date}</time>` : ""}
-          <span class="archive-copy">
-            <strong>${item.title}</strong>
-            ${item.note ? `<small>${item.note}</small>` : ""}
-          </span>
-          <span class="visually-hidden">${item.title}を開く</span>
-        </${tagName}>
-      `;
-    })
-    .join("");
+  return (
+    `<a class="archive-card" data-kind="${escapeHtml(item.kind)}" href="${escapeHtml(item.url)}"${hidden}>` +
+    thumbnail +
+    `<span class="archive-kind">${kindLabels}</span>` +
+    date +
+    `<span class="archive-copy"><strong>${escapeHtml(item.title)}</strong>${note}</span>` +
+    "</a>"
+  );
 }
 
-document.querySelectorAll("[data-scope][data-filter]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const { scope, filter } = button.dataset;
-    activeFilters[scope] = filter;
-    visibleCounts[scope] = itemsPerLoad[scope];
-    document
-      .querySelectorAll(`[data-scope="${scope}"][data-filter]`)
-      .forEach((item) => item.classList.remove("is-active"));
-    button.classList.add("is-active");
-    renderArchive(scope, filter);
-  });
-});
+// Every card of the section, in order. Cards past the first batch start hidden.
+function renderGrid(scope, media) {
+  return itemGroups[scope].map((item, index) => renderCard(item, index, scope, media)).join("\n");
+}
 
-document.querySelectorAll("[data-more-scope]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const { moreScope } = button.dataset;
-    visibleCounts[moreScope] += itemsPerLoad[moreScope];
-    renderArchive(moreScope, activeFilters[moreScope]);
-  });
-});
+// Changes whenever the cards would: index.html stores it to say what it was generated from.
+function gridSignature(scope) {
+  return hashText(renderGrid(scope));
+}
 
-renderArchive("creation");
-renderArchive("lifeLog");
-renderArchive("writing");
+// The button stays in the page, hidden, while there is nothing more to load: then it names no number.
+function moreButtonLabel(count) {
+  if (!count) return { text: "Load more", label: "さらに表示" };
+  return { text: `Load ${count} more`, label: `さらに${count}件を表示` };
+}
+
+// ---------------------------------------------------------------------------------------
+// Browser only below.
+
+const MOVE = { duration: 280, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+const ENTER = { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)", stagger: 35 };
+const LEAVE = { duration: 140, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+
+function initList() {
+  const grids = {
+    creation: document.querySelector("#creationGrid"),
+    lifeLog: document.querySelector("#lifeLogGrid"),
+    writing: document.querySelector("#writingGrid"),
+  };
+  const scopes = Object.keys(grids).filter((scope) => grids[scope]);
+  const filters = { creation: "all", lifeLog: "all", writing: "all" };
+  const counts = { ...itemsPerLoad };
+  const leaving = new Map();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const status = document.createElement("p");
+  status.className = "visually-hidden";
+  status.setAttribute("role", "status");
+  document.body.append(status);
+
+  const moreButton = (scope) => document.querySelector(`[data-more-scope="${scope}"]`);
+  const matching = (scope) =>
+    itemGroups[scope].map((item) => filters[scope] === "all" || archiveKinds(item).includes(filters[scope]));
+
+  // Shows the cards that match the filter, up to the current count, and updates the button.
+  function applyState(scope) {
+    const cards = grids[scope].children;
+    const matches = matching(scope);
+    let shown = 0;
+    matches.forEach((isMatch, index) => {
+      const visible = isMatch && shown < counts[scope];
+      if (visible) shown += 1;
+      cards[index].hidden = !visible;
+    });
+
+    const remaining = matches.filter(Boolean).length - shown;
+    const button = moreButton(scope);
+    if (button) {
+      const { text, label } = moreButtonLabel(Math.min(itemsPerLoad[scope], remaining));
+      button.hidden = remaining === 0;
+      button.textContent = text;
+      button.setAttribute("aria-label", label);
+    }
+    return { shown, total: shown + remaining };
+  }
+
+  function syncFilterButtons(scope) {
+    document.querySelectorAll(`[data-scope="${scope}"][data-filter]`).forEach((button) => {
+      const active = button.dataset.filter === filters[scope];
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  // What sits below a grid and moves when its height changes.
+  function followers(scope) {
+    const section = grids[scope].closest("section");
+    const list = [];
+    for (let node = grids[scope].nextElementSibling; node; node = node.nextElementSibling) list.push(node);
+    for (let node = section?.nextElementSibling; node; node = node.nextElementSibling) list.push(node);
+    const footer = document.querySelector(".site-footer");
+    if (footer) list.push(footer);
+    return list;
+  }
+
+  function stopListAnimations(node) {
+    node.getAnimations().forEach((animation) => animation.id === "list" && animation.cancel());
+  }
+
+  function hideLeft(card) {
+    card.hidden = true;
+    card.inert = false;
+    card.style.cssText = "";
+  }
+
+  // Ends any fade-out still running, so the next change starts from a settled grid.
+  function finishLeaving(scope) {
+    (leaving.get(scope) || []).forEach(({ card, animation }) => {
+      animation.cancel();
+      hideLeft(card);
+    });
+    leaving.delete(scope);
+  }
+
+  // A card that leaves fades out where it was, taken out of the layout so the others can move.
+  function fadeOutInPlace(scope, card, from, gridBox) {
+    card.hidden = false;
+    card.inert = true;
+    card.style.cssText = `position:absolute;z-index:-1;left:${from.left - gridBox.left}px;top:${from.top - gridBox.top}px;width:${from.width}px;height:${from.height}px;pointer-events:none;`;
+    const animation = card.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(0.97)" }], { ...LEAVE, fill: "forwards" });
+    const entry = { card, animation };
+    leaving.set(scope, [...(leaving.get(scope) || []), entry]);
+    animation.finished
+      .then(() => {
+        const pending = leaving.get(scope) || [];
+        if (!pending.includes(entry)) return;
+        hideLeft(card);
+        animation.cancel();
+        leaving.set(scope, pending.filter((item) => item !== entry));
+      })
+      .catch(() => {});
+  }
+
+  // Changes what a grid shows. With `animate`, cards that stay glide to their new place,
+  // new ones fade in one after another, and removed ones fade out where they were.
+  function update(scope, { animate }) {
+    const grid = grids[scope];
+    const cards = Array.from(grid.children);
+    const canAnimate = animate && typeof grid.animate === "function";
+    const motion = canAnimate && !reducedMotion.matches;
+
+    finishLeaving(scope);
+    const wasVisible = new Set(cards.filter((card) => !card.hidden));
+    // First: where everything is now, including motion that is still under way.
+    const tracked = motion ? [...wasVisible, ...followers(scope)] : [];
+    const before = tracked.map((node) => node.getBoundingClientRect());
+    tracked.forEach(stopListAnimations);
+
+    const result = applyState(scope);
+    const entering = cards.filter((card) => !card.hidden && !wasVisible.has(card));
+
+    if (motion) {
+      // Last: where everything ends up. Read every position before writing any style.
+      const gridBox = grid.getBoundingClientRect();
+      const after = tracked.map((node) => (node.hidden ? null : node.getBoundingClientRect()));
+      tracked.forEach((node, index) => {
+        const from = before[index];
+        const to = after[index];
+        if (!to) {
+          fadeOutInPlace(scope, node, from, gridBox);
+          return;
+        }
+        const dx = from.left - to.left;
+        const dy = from.top - to.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        node.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], MOVE).id = "list";
+      });
+    }
+
+    if (canAnimate) {
+      entering.forEach((card, order) => {
+        const frames = motion
+          ? [{ opacity: 0, transform: "translateY(10px) scale(0.98)" }, { opacity: 1, transform: "none" }]
+          : [{ opacity: 0 }, { opacity: 1 }];
+        card.animate(frames, {
+          duration: ENTER.duration,
+          easing: ENTER.easing,
+          delay: motion ? Math.min(order, 8) * ENTER.stagger : 0,
+          fill: "backwards",
+        }).id = "list";
+      });
+    }
+
+    return { ...result, entering };
+  }
+
+  function remember() {
+    try {
+      history.replaceState({ ...history.state, list: { filters, counts } }, "");
+    } catch {
+      // Without it the list simply starts from the beginning after a reload.
+    }
+  }
+
+  // Coming back to the list, show it as it was left.
+  function restore() {
+    const saved = history.state?.list;
+    if (!saved) return;
+    scopes.forEach((scope) => {
+      const filter = saved.filters?.[scope];
+      const known = filter === "all" || itemGroups[scope].some((item) => archiveKinds(item).includes(filter));
+      if (known) filters[scope] = filter;
+      const count = Number(saved.counts?.[scope]);
+      if (Number.isInteger(count) && count >= itemsPerLoad[scope]) counts[scope] = count;
+    });
+  }
+
+  restore();
+  scopes.forEach((scope) => {
+    const signature = gridSignature(scope);
+    if (grids[scope].dataset.signature !== signature) {
+      grids[scope].innerHTML = renderGrid(scope);
+      grids[scope].dataset.signature = signature;
+    }
+    applyState(scope);
+    syncFilterButtons(scope);
+  });
+
+  document.querySelectorAll("[data-scope][data-filter]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      const { scope, filter } = button.dataset;
+      if (!grids[scope] || filters[scope] === filter) return;
+      filters[scope] = filter;
+      counts[scope] = itemsPerLoad[scope];
+      syncFilterButtons(scope);
+      // event.detail is 0 for a keyboard press: answer that at once, without motion.
+      const { shown, total } = update(scope, { animate: event.detail > 0 });
+      status.textContent = `${button.textContent.trim()}：${total}件中${shown}件を表示`;
+      remember();
+    });
+  });
+
+  document.querySelectorAll("[data-more-scope]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      const scope = button.dataset.moreScope;
+      if (!grids[scope]) return;
+      counts[scope] += itemsPerLoad[scope];
+      const { shown, total, entering } = update(scope, { animate: event.detail > 0 });
+      status.textContent = `${total}件中${shown}件を表示`;
+      // The button is gone once everything is shown: hand the focus to the first new card.
+      if (button.hidden) entering[0]?.focus({ preventScroll: true });
+      remember();
+    });
+  });
+
+  bindCardTransitions();
+  prefetchOnIntent();
+}
+
+function sameDocumentPath(url) {
+  try {
+    const parsed = new URL(url, location.href);
+    return parsed.origin === location.origin ? parsed.pathname : "";
+  } catch {
+    return "";
+  }
+}
+
+// Going to an article and coming back, the card and the article's hero are one moving
+// picture (see the view-transition rules in styles.css). `data-vt` marks the card that takes part.
+function bindCardTransitions() {
+  const cardFor = (url) => {
+    const path = sameDocumentPath(url);
+    if (!path || path === location.pathname) return null;
+    return Array.from(document.querySelectorAll("a.archive-card")).find((card) => sameDocumentPath(card.href) === path) || null;
+  };
+  const mark = (card) => {
+    document.querySelectorAll(".archive-card[data-vt]").forEach((other) => other !== card && other.removeAttribute("data-vt"));
+    card?.setAttribute("data-vt", "");
+    // Its picture is about to be the centre of attention: it should not arrive late.
+    const image = card?.querySelector("img");
+    if (image) Object.assign(image, { loading: "eager", decoding: "sync" });
+  };
+  const onScreen = (card) => {
+    if (!card || card.hidden) return false;
+    const rect = card.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+  };
+
+  // How far the list was scrolled when it was left, kept for this entry of the tab's history.
+  const scrollKey = () => `list-scroll:${window.navigation?.currentEntry?.key}`;
+  const saveScroll = () => {
+    try {
+      sessionStorage.setItem(scrollKey(), String(Math.round(window.scrollY)));
+    } catch {
+      // Without it, coming back works as before; only the hand-off below can miss its card.
+    }
+  };
+  const savedScroll = () => {
+    try {
+      return Number(sessionStorage.getItem(scrollKey()) ?? NaN);
+    } catch {
+      return NaN;
+    }
+  };
+  let shownBefore = false;
+
+  document.addEventListener("click", (event) => {
+    const card = event.target.closest?.("a.archive-card");
+    if (card && sameDocumentPath(card.href)) mark(card);
+  });
+  // Leaving without a click on a card (forward in history): find the card by the destination.
+  window.addEventListener("pageswap", (event) => {
+    if (window.navigation) saveScroll();
+    const url = event.activation?.entry?.url;
+    if (!event.viewTransition || !url) return;
+    const clicked = document.querySelector(".archive-card[data-vt]");
+    const card = clicked && sameDocumentPath(clicked.href) === sameDocumentPath(url) ? clicked : cardFor(url);
+    mark(onScreen(card) ? card : null);
+  });
+  // Arriving: the page we came from says which card its hero shrinks back into.
+  window.addEventListener("pagereveal", (event) => {
+    const loadedAgain = !shownBefore && window.navigation?.activation?.navigationType === "traverse";
+    shownBefore = true;
+    if (!event.viewTransition) return;
+    // A list the browser had to load again (it did not keep the page) is still at the top in
+    // this first frame, and is scrolled back a moment later. Do that now, so the card is where
+    // the hero shrinks to.
+    const top = savedScroll();
+    if (loadedAgain && Number.isFinite(top) && Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
+    const from = window.navigation?.activation?.from?.url;
+    const found = from ? cardFor(from) : document.querySelector(".archive-card[data-vt]");
+    const card = onScreen(found) ? found : null;
+    mark(card);
+    // The picture that lands on the card is clipped to it and so loses the card's shadow.
+    if (card) document.documentElement.style.setProperty("--arriving-shadow", getComputedStyle(card).boxShadow);
+  });
+}
+
+// Chromium fetches the article ahead on hover (the speculation rules in index.html). Elsewhere,
+// fetch the page when the pointer rests on a card or a finger touches it, so it opens from cache.
+function prefetchOnIntent() {
+  if (HTMLScriptElement.supports?.("speculationrules") || navigator.connection?.saveData) return;
+
+  const fetched = new Set();
+  const canHint = document.createElement("link").relList?.supports?.("prefetch");
+  let timer = 0;
+  const prefetch = (card) => {
+    if (fetched.has(card.href)) return;
+    fetched.add(card.href);
+    if (canHint) {
+      const hint = document.createElement("link");
+      hint.rel = "prefetch";
+      hint.href = card.href;
+      document.head.append(hint);
+    } else {
+      fetch(card.href, { credentials: "same-origin" }).catch(() => {});
+    }
+  };
+  const cardOf = (event) => {
+    const card = event.target.closest?.("a.archive-card");
+    return card && sameDocumentPath(card.href) ? card : null;
+  };
+
+  document.addEventListener("pointerover", (event) => {
+    const card = event.pointerType === "mouse" && cardOf(event);
+    clearTimeout(timer);
+    if (card) timer = setTimeout(() => prefetch(card), 80);
+  });
+  document.addEventListener(
+    "touchstart",
+    (event) => {
+      const card = cardOf(event);
+      if (card) prefetch(card);
+    },
+    { passive: true }
+  );
+}
+
+// Node (the page generator) takes the renderer; the browser starts the page.
+if (typeof module === "object" && module.exports) {
+  module.exports = { itemGroups, itemsPerLoad, archiveKinds, renderGrid, gridSignature, moreButtonLabel, hashText };
+} else {
+  initList();
+}

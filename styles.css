@@ -16,6 +16,12 @@
   --ochre-soft: #eee2c5;
   --shadow: 0 18px 52px rgba(61, 49, 31, 0.08);
   --layout-gap: 20px;
+  /* Text that is hidden or only shown on demand uses the device's own font, so that it does
+     not make the browser download the Japanese web font. */
+  --font-system: "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  /* Motion: things that respond to a press or enter the page ease out; nothing eases in. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: light;
 }
 
@@ -29,9 +35,11 @@ html {
 
 body {
   margin: 0;
+  /* The plain colour under the gradients is what shows for the frames in which a page is not
+     drawn yet (arriving, or scrolling fast). Without it that is white. */
   background:
     radial-gradient(circle at 18% 0%, rgba(255, 250, 240, 0.82), transparent 34%),
-    linear-gradient(180deg, #f8f5ed 0%, var(--bg) 34%, #f1ecdf 100%);
+    linear-gradient(180deg, #f8f5ed 0%, var(--bg) 34%, #f1ecdf 100%) var(--bg);
   color: var(--ink);
   font-family: Quicksand, "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
   font-size: 16px;
@@ -76,6 +84,7 @@ a {
   border-radius: 6px;
   background: var(--paper);
   padding: 10px 14px;
+  font-family: var(--font-system);
   font-weight: 400;
 }
 
@@ -91,6 +100,7 @@ a {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+  font-family: var(--font-system);
 }
 
 .site-header {
@@ -169,13 +179,16 @@ a {
   cursor: pointer;
   padding: 7px 9px 7px 7px;
   text-decoration: none;
-  transition: background 180ms ease-out, color 180ms ease-out;
+  transition: background 180ms ease-out, color 180ms ease-out, scale 160ms var(--ease-out);
 }
 
-.site-nav a:hover,
 .site-nav a:focus-visible {
   background: rgba(255, 250, 240, 0.96);
   color: var(--ink);
+}
+
+.site-nav a:active {
+  scale: 0.94;
 }
 
 .brand-mark {
@@ -358,7 +371,14 @@ p {
   cursor: pointer;
   padding: 0 18px 0 16px;
   font-size: 15px;
-  transition: background 180ms ease-out, color 180ms ease-out;
+  /* The pill and its label swap light and dark. Fading both would pass through the same grey
+     and blink the label out for two frames, so the label switches in one step, at the moment
+     the pill passes it: later on the way back to light than on the way to dark. */
+  transition: background 180ms ease-out, color 0s linear 68ms, scale 160ms var(--ease-out);
+}
+
+.filter-button:active {
+  scale: 0.97;
 }
 
 .filter-button svg {
@@ -417,11 +437,11 @@ p {
   stroke: none;
 }
 
-.filter-button:hover,
 .filter-button:focus-visible,
 .filter-button.is-active {
   background: var(--ink);
   color: white;
+  transition-delay: 0s, 40ms, 0s;
 }
 
 .archive-grid {
@@ -430,6 +450,12 @@ p {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--layout-gap);
   margin: 0 auto;
+  position: relative;
+  isolation: isolate;
+}
+
+.archive-card[hidden] {
+  display: none;
 }
 
 .archive-card {
@@ -443,13 +469,17 @@ p {
   cursor: pointer;
   box-shadow: var(--shadow);
   text-decoration: none;
-  transition: box-shadow 180ms ease-out, transform 180ms ease-out;
+  transition: box-shadow 180ms ease-out, translate 180ms var(--ease-out), scale 160ms var(--ease-out);
 }
 
-.archive-card:hover,
 .archive-card:focus-visible {
-  transform: translateY(-2px);
+  translate: 0 -2px;
   box-shadow: 0 20px 52px rgba(61, 49, 31, 0.1);
+}
+
+/* A press is answered at once, before the page changes. */
+.archive-card:active {
+  scale: 0.985;
 }
 
 .archive-card::before {
@@ -482,7 +512,7 @@ p {
   box-shadow: 0 2px 7px rgba(61, 49, 31, 0.07);
 }
 
-#creationGrid .archive-card:is(:hover, :focus-visible) {
+#creationGrid .archive-card:focus-visible {
   box-shadow: 0 5px 14px rgba(61, 49, 31, 0.1);
 }
 
@@ -490,7 +520,6 @@ p {
   background: linear-gradient(180deg, transparent 45%, rgba(26, 27, 24, 0.04) 55%, rgba(26, 27, 24, 0.68) 100%);
 }
 
-.archive-card:hover .archive-thumb,
 .archive-card:focus-visible .archive-thumb {
   transform: translateZ(0) scale(1.025);
 }
@@ -615,6 +644,7 @@ p {
   margin-top: 8px;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-system);
   font-size: 13px;
   font-weight: 300;
   line-height: 1.7;
@@ -624,10 +654,52 @@ p {
   -webkit-line-clamp: 2;
 }
 
-.archive-card:hover .archive-copy small,
 .archive-card:focus-visible .archive-copy small {
   max-height: 54px;
   opacity: 1;
+}
+
+/* Hover belongs to pointers that can hover. On a touch screen a tap would otherwise leave
+   the card lifted and its note open, also after coming back to the page. */
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover {
+    background: rgba(255, 250, 240, 0.96);
+    color: var(--ink);
+  }
+
+  .filter-button:hover {
+    background: var(--ink);
+    color: white;
+    transition-delay: 0s, 40ms, 0s;
+  }
+
+  .archive-card:hover {
+    translate: 0 -2px;
+    box-shadow: 0 20px 52px rgba(61, 49, 31, 0.1);
+  }
+
+  #creationGrid .archive-card:hover {
+    box-shadow: 0 5px 14px rgba(61, 49, 31, 0.1);
+  }
+
+  .archive-card:hover .archive-thumb {
+    transform: translateZ(0) scale(1.025);
+  }
+
+  .archive-card:hover .archive-copy small {
+    max-height: 54px;
+    opacity: 1;
+  }
+
+  /* The notes get the web font here: --web-font-weight asks the loader in the page's <head>
+     for that weight, and "fonts-all" is set once it has arrived. */
+  .archive-copy small {
+    --web-font-weight: 300;
+  }
+
+  .fonts-all .archive-copy small {
+    font-family: inherit;
+  }
 }
 
 .archive-more {
@@ -647,7 +719,11 @@ p {
   color: var(--muted);
   font-size: 14px;
   font-weight: 400;
-  transition: background 180ms ease-out, color 180ms ease-out;
+  transition: background 180ms ease-out, color 180ms ease-out, scale 160ms var(--ease-out);
+}
+
+.more-button:active {
+  scale: 0.97;
 }
 
 .more-button:hover,
@@ -868,23 +944,6 @@ p {
   line-height: 1.7;
 }
 
-.app-hero-media {
-  overflow: hidden;
-  width: min(640px, 100%);
-  margin: 0 auto;
-  border-radius: 10px;
-  background: rgba(192, 229, 242, 0.55);
-  box-shadow: 0 24px 58px rgba(74, 61, 42, 0.1);
-}
-
-.app-hero-media video,
-.app-hero-media img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
 .novel-hero {
   overflow: hidden;
   margin: 0;
@@ -908,9 +967,19 @@ p {
   text-decoration: none;
 }
 
+.article-body .novel-link a,
+.article-body .creation-link-list a {
+  transition: filter 180ms ease, scale 160ms var(--ease-out);
+}
+
 .article-body .novel-link a:hover,
 .article-body .novel-link a:focus-visible {
   filter: brightness(0.9);
+}
+
+.article-body .novel-link a:active,
+.article-body .creation-link-list a:active {
+  scale: 0.98;
 }
 
 .music-player {
@@ -1058,15 +1127,6 @@ p {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-  }
-}
-
 .article-view[data-type="novel"] h2 + .novel-hero {
   width: min(100%, 320px);
   margin-inline: auto;
@@ -1087,6 +1147,13 @@ p {
   background: rgba(255, 250, 240, 0.46);
   box-shadow: 0 12px 36px rgba(74, 61, 42, 0.10);
 }
+.creation-hero,
+.article-cover {
+  /* Coming from the list, the card's picture is shown here until the real media has loaded. */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
 .creation-hero video,
 .creation-hero iframe {
   display: block;
@@ -1095,9 +1162,62 @@ p {
   height: auto;
   object-fit: contain;
   border: 0;
-  background: #151515;
 }
+.creation-hero iframe { background: #151515; }
 .creation-hero-image img { display: block; width: 100%; height: auto; }
+
+/* YouTube: a poster first, the player on top of it once it is ready. */
+.creation-hero-youtube {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.youtube-lite,
+.creation-hero-youtube iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.youtube-lite { display: block; }
+.youtube-lite img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.youtube-lite-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 68px;
+  height: 48px;
+  margin: -24px 0 0 -34px;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(30, 29, 25, 0.8);
+  transition: background 180ms ease, transform 160ms var(--ease-out);
+}
+.youtube-lite-play::after {
+  content: "";
+  width: 18px;
+  height: 20px;
+  margin-left: 3px;
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.youtube-lite:active .youtube-lite-play { transform: scale(0.96); }
+.creation-hero-youtube iframe {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.creation-hero-youtube iframe.is-ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .youtube-lite:hover .youtube-lite-play { background: var(--green); }
+}
 .creation-links {
   display: grid;
   gap: 14px;
@@ -1133,4 +1253,122 @@ p {
   .creation-hero { margin-bottom: 16px; border-radius: 8px; }
   .creation-link-list { flex-direction: column; }
   .article-body .creation-link-list a { width: 100%; }
+}
+
+/* Between the list and an article one page fades into the other, and the card that was
+   clicked grows into the article's hero (and shrinks back into the card on the way back).
+   script.js marks the card with data-vt; article.js marks a hero scrolled out of view. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .archive-card[data-vt],
+  .creation-hero:not(.is-offscreen),
+  .article-cover:not(.is-offscreen) {
+    view-transition-name: hero;
+  }
+}
+
+@keyframes fade-in-over {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out-under {
+  to {
+    opacity: 0;
+  }
+}
+
+/* What arrives fades in over what it replaces, and that stays underneath until the end.
+   (The browser's own cross-fade lets the old page go from the first frame. When the arriving
+   page is a few frames late with its first picture, that shows as a blank flash.) */
+::view-transition-new(root) {
+  animation: fade-in-over 240ms ease both;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-group(hero) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Card and hero differ in shape: both fill the moving box and are cropped, not stretched.
+   What is cropped off has to be clipped away, or it shows above and below the box. */
+::view-transition-old(hero),
+::view-transition-new(hero) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: 8px;
+}
+
+/* The clip also takes the shadow that came with the picture. The scripts pass the arriving
+   card's or hero's own shadow on in --arriving-shadow, so nothing changes when the real one
+   takes over at the end. */
+::view-transition-new(hero) {
+  box-shadow: var(--arriving-shadow, none);
+}
+
+/* The picture changes after most of the travel is done, so one clear picture moves. */
+::view-transition-new(hero) {
+  animation: fade-in-over 200ms ease 100ms both;
+}
+
+::view-transition-old(hero) {
+  animation: fade-out-under 80ms ease 300ms both;
+}
+
+/* No partner on the other page (the card is not on screen there): simply leave or arrive,
+   just as the picture is. Nothing is cropped then, so nothing needs the clip. */
+::view-transition-new(hero):only-child,
+::view-transition-old(hero):only-child {
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+::view-transition-new(hero):only-child {
+  animation: fade-in-over 240ms ease both;
+}
+
+::view-transition-old(hero):only-child {
+  animation: fade-out-under 180ms ease both;
+}
+
+/* Less motion: colours and fades stay, things stop moving. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .site-nav a,
+  .filter-button,
+  .more-button,
+  .archive-card,
+  .archive-card:hover,
+  .archive-card:focus-visible,
+  .article-body .novel-link a,
+  .article-body .creation-link-list a,
+  .youtube-lite-play {
+    scale: none !important;
+    translate: none !important;
+  }
+
+  .archive-card .archive-thumb {
+    transform: translateZ(0) !important;
+  }
+
+  .archive-copy small {
+    transition: opacity 180ms ease-out;
+  }
+
+  .youtube-lite:active .youtube-lite-play {
+    transform: none;
+  }
 }

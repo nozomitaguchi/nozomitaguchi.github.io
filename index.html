@@ -66,13 +66,44 @@
     <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
+    <!-- The "build:" blocks are written by scripts/generate-pages.mjs. Edit script.js or styles.css and run it. -->
+    <!-- build:head -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./styles.css?v=creation-screens-1" />
+    <script>
+      (function loadLaterFonts(family, stylesheet) {
+        addEventListener("load", function () {
+          var weights = {};
+          var japanese = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/;
+          var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!japanese.test(node.data)) continue;
+            var style = getComputedStyle(node.parentElement);
+            var asked = style.getPropertyValue("--web-font-weight").trim();
+            var weight = Number(style.fontWeight);
+            if (asked) weights[asked] = true;
+            else if (style.fontFamily.indexOf(family) !== -1) weights[weight < 400 ? 300 : weight === 400 ? 400 : weight <= 500 ? 500 : 700] = true;
+          }
+          delete weights[400];
+          var missing = Object.keys(weights).sort();
+          if (!missing.length) return;
+          var link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = stylesheet.replace("{weights}", missing.join(";"));
+          link.onload = function () {
+            document.documentElement.classList.add("fonts-all");
+          };
+          document.head.appendChild(link);
+        });
+      })("Zen Kaku Gothic New", "https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@{weights}&display=swap");
+    </script>
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;500;700&amp;display=swap" /></noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&amp;family=Zen+Kaku+Gothic+New:wght@400&amp;display=swap" />
+    <link rel="stylesheet" href="./styles.css?v=8bc9b6fb" />
+    <script src="./script.js?v=8c9a6a25" defer blocking="render"></script>
+    <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":["/","/app/*","/blog/*","/movie/*","/music/*","/novel/*"]},{"not":{"selector_matches":"[data-back-in-history] a.article-back"}}]},"eagerness":"moderate"}]}</script>
+    <link rel="prefetch" href="./article.js?v=c2be4cf1" as="script" />
+    <!-- /build:head -->
   </head>
   <body>
     <a class="skip-link" href="#main">本文へ移動</a>
@@ -115,27 +146,27 @@
         <div class="archive-heading">
           <h1 class="archive-title" id="archive-heading">Creation</h1>
           <div class="filter-group" role="group" aria-label="作品の種類で表示を切り替え">
-            <button class="filter-button is-active" type="button" data-scope="creation" data-filter="all">
+            <button class="filter-button is-active" type="button" aria-pressed="true" data-scope="creation" data-filter="all">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
               </svg>
               <span>All</span>
             </button>
-            <button class="filter-button" type="button" data-scope="creation" data-filter="app">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="creation" data-filter="app">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <rect x="5" y="4" width="14" height="16" rx="3" />
                 <path d="M9 8h6M9 12h6M9 16h3" />
               </svg>
               <span>App</span>
             </button>
-            <button class="filter-button" type="button" data-scope="creation" data-filter="movie">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="creation" data-filter="movie">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <rect x="3" y="5" width="18" height="14" rx="3" />
                 <path d="m10 9 5 3-5 3V9Z" />
               </svg>
               <span>Movie</span>
             </button>
-            <button class="filter-button" type="button" data-scope="creation" data-filter="music">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="creation" data-filter="music">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M9 18V6l10-2v12" />
                 <circle cx="7" cy="18" r="3" />
@@ -143,7 +174,7 @@
               </svg>
               <span>Music</span>
             </button>
-            <button class="filter-button" type="button" data-scope="creation" data-filter="novel">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="creation" data-filter="novel">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M12 5c-2.1-1.3-5-1.5-8-.7v14c3-.8 5.9-.6 8 .7 2.1-1.3 5-1.5 8-.7v-14c-3-.8-5.9-.6-8 .7Z" />
                 <path d="M12 5v14" />
@@ -153,10 +184,21 @@
           </div>
         </div>
 
-        <div class="archive-grid" id="creationGrid" aria-live="polite"></div>
-        <div class="archive-more">
-          <button class="more-button" type="button" data-more-scope="creation">More creation</button>
+        <!-- build:creation -->
+        <div class="archive-grid" id="creationGrid" data-signature="448b1093">
+          <a class="archive-card" data-kind="music" href="./music/taguchi-ke-no-uta.html"><img class="archive-thumb" src="./assets/creation/taguchi-ke-no-uta.webp" alt="" width="960" height="640" fetchpriority="high" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="7" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg><span>Music</span> <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3V9Z" /></svg><span>Movie</span></span><span class="archive-copy"><strong>songs by nozomitaguchi</strong><small>子どもたちと一緒に歌いたくて、自作曲をミュージックビデオに。</small></span></a>
+          <a class="archive-card" data-kind="app" href="./app/marumaru-calculator.html"><img class="archive-thumb" src="./assets/creation/calculator.webp" alt="" width="960" height="600" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>App</span></span><span class="archive-copy"><strong>まるまる電卓</strong><small>丸のまとまりを見ながら、たし算やかけ算で遊べる電卓。</small></span></a>
+          <a class="archive-card" data-kind="movie" href="./movie/minomawari-zukan.html"><img class="archive-thumb" src="./assets/creation/encyclopedia.webp" alt="" width="1200" height="800" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3V9Z" /></svg><span>Movie</span> <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>App</span></span><span class="archive-copy"><strong>みのまわり図鑑</strong><small>身近な「どうして？」を、親子で楽しめる動画とWeb図鑑に。</small></span></a>
+          <a class="archive-card" data-kind="movie" href="./movie/mijikana-kotoba-zukan.html"><img class="archive-thumb" src="./assets/creation/mijikana-kotoba-zukan.webp" alt="" width="960" height="540" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3V9Z" /></svg><span>Movie</span></span><span class="archive-copy"><strong>みぢかなことば図鑑</strong><small>ことわざや慣用句、ふだん使うことばの由来を親子で楽しむ動画図鑑。</small></span></a>
+          <a class="archive-card" data-kind="music" href="./music/songtree.html"><img class="archive-thumb" src="./assets/creation/songtree.webp" alt="" width="960" height="600" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="7" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg><span>Music</span></span><span class="archive-copy"><strong>Songtree</strong><small>バンドごとに枝分かれする年表で、これまでに作った曲をたどる。</small></span></a>
+          <a class="archive-card" data-kind="novel" href="./novel/vibe-writing.html"><img class="archive-thumb" src="./assets/creation/novels.webp" alt="" width="960" height="600" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5c-2.1-1.3-5-1.5-8-.7v14c3-.8 5.9-.6 8 .7 2.1-1.3 5-1.5 8-.7v-14c-3-.8-5.9-.6-8 .7Z" /><path d="M12 5v14" /></svg><span>Novel</span></span><span class="archive-copy"><strong>バイブライティング（小説）</strong><small>歌詞や物語のアイデアから、AIと書いた小説『FINDER』と『モノクロ』。</small></span></a>
+          <a class="archive-card" data-kind="app" href="./app/yubisaki-canvas.html"><img class="archive-thumb" src="./assets/creation/canvas-card.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>App</span></span><span class="archive-copy"><strong>ゆびさきキャンバス</strong><small>画面を指でなぞって、色や線で遊べる子ども向けのキャンバス。</small></span></a>
+          <a class="archive-card" data-kind="app" href="./app/ohanashi-tantei.html"><img class="archive-thumb" src="./assets/creation/detective.webp" alt="" width="1024" height="683" loading="lazy" decoding="async" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3" /><path d="M9 8h6M9 12h6M9 16h3" /></svg><span>App</span></span><span class="archive-copy"><strong>おはなし探偵</strong><small>お話を読んで、どんな式になるか考える算数の文章題アプリ。</small></span></a>
         </div>
+        <div class="archive-more">
+          <button class="more-button" type="button" data-more-scope="creation" aria-label="さらに表示" hidden>Load more</button>
+        </div>
+        <!-- /build:creation -->
       </section>
 
       <section class="archive-section writing-section" id="life-log" aria-labelledby="life-log-heading">
@@ -164,27 +206,34 @@
           <h2 class="archive-title" id="life-log-heading">Lifelog</h2>
         </div>
 
-        <div class="archive-grid" id="lifeLogGrid" aria-live="polite"></div>
+        <!-- build:lifeLog -->
+        <div class="archive-grid" id="lifeLogGrid" data-signature="6a7ad959">
+          <a class="archive-card" data-kind="other" href="./blog/boku-no-tame-no-boku-no-uta.html"><img class="archive-thumb" src="./assets/boku-no-tame-no-boku-no-uta-watercolor.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v14H7.5A2.5 2.5 0 0 0 5 20.5v-14Z" /><path d="M8 8h7M8 12h6" /></svg><span>Lifelog</span></span><time class="archive-date" datetime="2026-12">2026.12</time><span class="archive-copy"><strong>僕の為のボクノウタ</strong><small>life log</small></span></a>
+          <a class="archive-card" data-kind="other" href="./blog/hokkaido-trip-en.html"><img class="archive-thumb" src="./assets/hokkaido-trip-en-watercolor.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v14H7.5A2.5 2.5 0 0 0 5 20.5v-14Z" /><path d="M8 8h7M8 12h6" /></svg><span>Lifelog</span></span><time class="archive-date" datetime="2024-12">2024.12</time><span class="archive-copy"><strong>北海道旅行に至る縁</strong><small>life log</small></span></a>
+          <a class="archive-card" data-kind="other" href="./blog/childcare-note-2023.html"><img class="archive-thumb" src="./assets/childcare-note-2023-watercolor.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v14H7.5A2.5 2.5 0 0 0 5 20.5v-14Z" /><path d="M8 8h7M8 12h6" /></svg><span>Lifelog</span></span><time class="archive-date" datetime="2023-12">2023.12</time><span class="archive-copy"><strong>娘の保育園の連絡帳で振り返る2023年</strong><small>life log</small></span></a>
+          <a class="archive-card" data-kind="other" href="./blog/moving-and-job-change.html"><img class="archive-thumb" src="./assets/moving-and-job-change-watercolor.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><span class="archive-kind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v14H7.5A2.5 2.5 0 0 0 5 20.5v-14Z" /><path d="M8 8h7M8 12h6" /></svg><span>Lifelog</span></span><time class="archive-date" datetime="2022-12">2022.12</time><span class="archive-copy"><strong>引越しと転職</strong><small>life log</small></span></a>
+        </div>
+        <!-- /build:lifeLog -->
       </section>
 
       <section class="archive-section writing-section" id="blog" aria-labelledby="blog-heading">
         <div class="archive-heading">
           <h2 class="archive-title" id="blog-heading">Techblog</h2>
           <div class="filter-group" role="group" aria-label="Techblogの表示切り替え">
-            <button class="filter-button is-active" type="button" data-scope="writing" data-filter="all">
+            <button class="filter-button is-active" type="button" aria-pressed="true" data-scope="writing" data-filter="all">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" />
               </svg>
               <span>All</span>
             </button>
-            <button class="filter-button" type="button" data-scope="writing" data-filter="zenn">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="writing" data-filter="zenn">
               <svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M5 19 13 5h4L9 19H5Z" />
                 <path d="M14 19 20 8h-3l-6 11h3Z" />
               </svg>
               <span>Zenn</span>
             </button>
-            <button class="filter-button" type="button" data-scope="writing" data-filter="qiita">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="writing" data-filter="qiita">
               <svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="8" />
                 <path d="M15.8 15.8 19 19" />
@@ -193,7 +242,7 @@
               </svg>
               <span>Qiita</span>
             </button>
-            <button class="filter-button" type="button" data-scope="writing" data-filter="hatena">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="writing" data-filter="hatena">
               <svg class="service-icon service-hatena" aria-hidden="true" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 4.3 7.8 10l.8 8.1c2.2.8 4.6.8 6.8 0l.8-8.1L12 4.3Z" />
@@ -202,7 +251,7 @@
               </svg>
               <span>Hatena</span>
             </button>
-            <button class="filter-button" type="button" data-scope="writing" data-filter="docswell">
+            <button class="filter-button" type="button" aria-pressed="false" data-scope="writing" data-filter="docswell">
               <svg class="service-docswell" aria-hidden="true" viewBox="0 0 24 24">
                 <rect x="4" y="5" width="16" height="12" rx="2.5" />
                 <path d="M8 20h8M10 17v3M14 17v3" />
@@ -212,10 +261,36 @@
           </div>
         </div>
 
-        <div class="archive-grid" id="writingGrid" aria-live="polite"></div>
-        <div class="archive-more">
-          <button class="more-button" type="button" data-more-scope="writing">More techblog</button>
+        <!-- build:writing -->
+        <div class="archive-grid" id="writingGrid" data-signature="2f9fe318">
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/67660adbec4beb"><img class="archive-thumb" src="./assets/techblog/01_202602_scala_onboarding_real.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2026-02">2026.02</time><span class="archive-copy"><strong>2026 年初頭における Scala オンボーディングのリアル</strong><small>Scala / onboarding / FOLIO</small></span></a>
+          <a class="archive-card" data-kind="docswell" href="https://www.docswell.com/s/nozomitaguchi/KYVY2V-2026-02-27-222648"><img class="archive-thumb" src="./assets/techblog/02_202602_scala_onboarding_slide.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-docswell" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2.5" /><path d="M8 20h8M10 17v3M14 17v3" /></svg><span>Docswell</span></span><time class="archive-date" datetime="2026-02">2026.02</time><span class="archive-copy"><strong>Scalaエンジニアを支えるオンボーディング術</strong><small>FOLIO Meetup #1 登壇資料</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/5d64803a2eeadc"><img class="archive-thumb" src="./assets/techblog/03_202512_leader_onboarding.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-12">2025.12</time><span class="archive-copy"><strong>弊部リーダーとしてのオンボーディングについて</strong><small>team leadership / onboarding / FOLIO</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/6e3f26351d20fe"><img class="archive-thumb" src="./assets/techblog/04_202511_4rap_batch_dev.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-11">2025.11</time><span class="archive-copy"><strong>4RAP におけるバッチ開発の工夫について</strong><small>batch processing / Scala / FOLIO</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/db29f8cd77f33f"><img class="archive-thumb" src="./assets/techblog/05_202506_jjug_ccc_booth.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-06">2025.06</time><span class="archive-copy"><strong>JJUG CCC 2025 Spring へのブース参加と準備などの記録</strong><small>event report / JJUG CCC / FOLIO</small></span></a>
+          <a class="archive-card" data-kind="docswell" href="https://www.docswell.com/s/nozomitaguchi/5DN1M9-JJUG2025SpringLT"><img class="archive-thumb" src="./assets/techblog/06_202506_jjug_ccc_lt_slide.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-docswell" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2.5" /><path d="M8 20h8M10 17v3M14 17v3" /></svg><span>Docswell</span></span><time class="archive-date" datetime="2025-06">2025.06</time><span class="archive-copy"><strong>JJUG2025Springのブーススポンサー特典LTの登壇資料</strong><small>JJUG CCC 2025 Spring LT</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/5b6d06d3692259" hidden><img class="archive-thumb" src="./assets/techblog/07_202505_java_engineer_to_folio.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-05">2025.05</time><span class="archive-copy"><strong>Java エンジニアになって FOLIO に入るまで</strong><small>career / Java / Scala</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/eb23deb09f2731" hidden><img class="archive-thumb" src="./assets/techblog/08_202505_relearning_java_from_scala.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-05">2025.05</time><span class="archive-copy"><strong>8 以降 Java に触れてない Scala エンジニア、Java の書き方を学び直す</strong><small>Java / Scala / interview</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/f48210cebf2ba9" hidden><img class="archive-thumb" src="./assets/techblog/09_202503_scala_gray_problems.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-03">2025.03</time><span class="archive-copy"><strong>Scalaで灰色問題を解いた時に面白く感じたことや関数など</strong><small>Scala / learning / FOLIO</small></span></a>
+          <a class="archive-card" data-kind="docswell" href="https://www.docswell.com/s/nozomitaguchi/ZDNVE8-2025-03-14" hidden><img class="archive-thumb" src="./assets/techblog/10_202503_scala_waiwai_lt_slide.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-docswell" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2.5" /><path d="M8 20h8M10 17v3M14 17v3" /></svg><span>Docswell</span></span><time class="archive-date" datetime="2025-03">2025.03</time><span class="archive-copy"><strong>Scalaワイワイ勉強会#5LT登壇資料</strong><small>Scalaワイワイ勉強会 #5 LT</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/8617deaa58e95a" hidden><img class="archive-thumb" src="./assets/techblog/11_202503_logging_spec_vs_impl.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-03">2025.03</time><span class="archive-copy"><strong>ロギングの考慮を含んだ時に生まれる設計書と実装の差異について</strong><small>logging / design document / implementation</small></span></a>
+          <a class="archive-card" data-kind="zenn" href="https://zenn.dev/folio_sec/articles/c3fd36dfc69797" hidden><img class="archive-thumb" src="./assets/techblog/12_202503_team_tutorial_onboarding.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-zenn" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 13 5h4L9 19H5Z" /><path d="M14 19 20 8h-3l-6 11h3Z" /></svg><span>Zenn</span></span><time class="archive-date" datetime="2025-03">2025.03</time><span class="archive-copy"><strong>弊チームにおけるチュートリアルやオンボーディングプランについて</strong><small>tutorial / onboarding / Scala</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/5ff98b3666efde21de02" hidden><img class="archive-thumb" src="./assets/techblog/13_202204_cats_ior.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2022-04">2022.04</time><span class="archive-copy"><strong>Cats のデータ型覚え書き(Ior ~ Either, Validated との比較など ~)</strong><small>Scala / cats / ior</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/68e40aefa8d70c8e704e" hidden><img class="archive-thumb" src="./assets/techblog/14_202204_cats_parallel.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2022-04">2022.04</time><span class="archive-copy"><strong>Cats の関数覚え書き(Parallel)</strong><small>Scala / Parallel / cats</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/66bbee966e59281a68e8" hidden><img class="archive-thumb" src="./assets/techblog/15_202202_cats_validated.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2022-02">2022.02</time><span class="archive-copy"><strong>Cats のデータ型覚え書き(Validated ~ Either との使い分けなど ~)</strong><small>Scala / cats / Validated</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/40dd6a4ad23afb889f69" hidden><img class="archive-thumb" src="./assets/techblog/16_202202_cats_non_empty_list.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2022-02">2022.02</time><span class="archive-copy"><strong>Cats のデータ型覚え書き(NonEmptyList)</strong><small>Scala / cats / NonEmptyList</small></span></a>
+          <a class="archive-card" data-kind="hatena" href="https://developers.microad.co.jp/entry/2021/12/13/120000" hidden><img class="archive-thumb" src="./assets/techblog/17_202112_cats_functions_memo.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-hatena" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 4.3 7.8 10l.8 8.1c2.2.8 4.6.8 6.8 0l.8-8.1L12 4.3Z" /><path d="M12 4.3v9.1" /><circle cx="12" cy="13.7" r="1.2" /></svg><span>Hatena</span></span><time class="archive-date" datetime="2021-12">2021.12</time><span class="archive-copy"><strong>Cats の関数覚え書き</strong><small>Scala / cats / Alternative / Align / CoflatMap</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/7e8da5f2d7439a140d65" hidden><img class="archive-thumb" src="./assets/techblog/18_202111_cats_foldable_traverse.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2021-11">2021.11</time><span class="archive-copy"><strong>Cats の関数覚え書き(Foldable, Reducible, Traverse, TraverseFilter)</strong><small>Scala / cats</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/b65d9720242bd43ebcaa" hidden><img class="archive-thumb" src="./assets/techblog/19_202111_cats_semigroup_monoid.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2021-11">2021.11</time><span class="archive-copy"><strong>Cats の関数覚え書き(Semigroup, Monoid)</strong><small>Scala / cats</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/a74d9bfe67ae63530222" hidden><img class="archive-thumb" src="./assets/techblog/20_202111_cats_applicative_monad_error.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2021-11">2021.11</time><span class="archive-copy"><strong>Cats の関数覚え書き(ApplicativeError, MonadError)</strong><small>Scala / cats</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/24ab70f921f1e013d49b" hidden><img class="archive-thumb" src="./assets/techblog/21_202111_cats_functor_flatmap.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2021-11">2021.11</time><span class="archive-copy"><strong>Cats の関数覚え書き(Functor, Apply, Applicative, FlatMap)</strong><small>Scala / cats</small></span></a>
+          <a class="archive-card" data-kind="hatena" href="https://developers.microad.co.jp/entry/2021/08/10/063000" hidden><img class="archive-thumb" src="./assets/techblog/22_202108_before_scala_with_cats.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-hatena" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 4.3 7.8 10l.8 8.1c2.2.8 4.6.8 6.8 0l.8-8.1L12 4.3Z" /><path d="M12 4.3v9.1" /><circle cx="12" cy="13.7" r="1.2" /></svg><span>Hatena</span></span><time class="archive-date" datetime="2021-08">2021.08</time><span class="archive-copy"><strong>Scala With Cats を読む前に知っておきたかったこと</strong><small>Scala / cats / reading notes</small></span></a>
+          <a class="archive-card" data-kind="qiita" href="https://qiita.com/nozomitaguchi/items/a757f895ba1e8801aa06" hidden><img class="archive-thumb" src="./assets/techblog/23_202105_kotlin_vs_scala.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /><span class="archive-kind"><svg class="service-icon service-qiita" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M15.8 15.8 19 19" /><path d="M16.2 8.8a5 5 0 0 0-8.1 1.4" /><path d="M7.8 15.2a5 5 0 0 0 8.1-1.4" /></svg><span>Qiita</span></span><time class="archive-date" datetime="2021-05">2021.05</time><span class="archive-copy"><strong>Kotlin の標準関数覚え書き(Scala との比較等)</strong><small>Scala / Kotlin</small></span></a>
         </div>
+        <div class="archive-more">
+          <button class="more-button" type="button" data-more-scope="writing" aria-label="さらに6件を表示">Load 6 more</button>
+        </div>
+        <!-- /build:writing -->
       </section>
 
       <section class="about-section" id="about" aria-labelledby="about-heading">
@@ -264,7 +339,5 @@
     <footer class="site-footer">
       <span>&copy; 2026 nozomitaguchi</span>
     </footer>
-
-    <script src="./script.js?v=lifelog-20261229"></script>
   </body>
 </html>

@@ -5,6 +5,7 @@ date: "2026-09-26"
 thumbnail: "./assets/creation/canvas-card.webp"
 heroImageAlt: "ゆびさきキャンバスで色や線を描いた画面"
 appHeroVideoUrl: "./assets/app/yubisaki-canvas-demo.webm"
+appHeroVideoMp4Url: "./assets/app/yubisaki-canvas-demo.mp4"
 url: "https://nozomitaguchi.github.io/yubisaki-canvas/"
 status: "published"
 tags: ["app", "kids", "touch"]
