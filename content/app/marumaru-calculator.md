@@ -8,7 +8,7 @@ appHeroVideoUrl: "./assets/app/marumaru-demo.webm"
 appHeroVideoMp4Url: "./assets/app/marumaru-demo.mp4"
 appHeroPosterUrl: "./assets/app/marumaru-demo-poster.webp"
 summary: "Learning app"
-url: "https://maru-maru-calc.github.io/maru-maru-calc/"
+url: "https://maru-maru-calc.github.io/"
 status: "published"
 tags: ["app", "learning"]
 role: "engineering"
@@ -25,4 +25,4 @@ platform: "web"
 
 高難易度な問題は大人でも難しいと思いますし、子どもだったらアプリ自体をだらだら触っているだけで、算数に対して別の視点が得られるかなと思っているので是非遊んでみてください。
 
-[まるまる電卓を開く](https://maru-maru-calc.github.io/maru-maru-calc/)
+[まるまる電卓を開く](https://maru-maru-calc.github.io/)
