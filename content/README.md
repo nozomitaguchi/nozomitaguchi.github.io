@@ -57,7 +57,7 @@ platform: "web"
 repositoryUrl: ""
 ```
 
-MusicはSongtreeの紹介記事1件に統合。本文はcontent/music/songtree.mdを編集し、node scripts/generate-pages.mjsでmusic/songtree.htmlを生成します。script.jsのcreationItemsは紹介記事へリンクします。カバーはassets/songtree-cover-ipad.png。曲の歌詞・音源・Production notesはSongtree側で管理します。
+MusicはSongtreeの紹介記事1件に統合。本文はcontent/music/songtree.mdを編集し、node scripts/generate-pages.mjsでmusic/songtree.htmlを生成します。script.jsのcreationItemsは紹介記事へリンクします。カバーはassets/creation/songtree.webp。曲の歌詞・音源・Production notesはSongtree側で管理します。
 
 Techblog / Lifelog:
 
@@ -154,6 +154,20 @@ node scripts/make-icons.mjs
 ブラウザのタブに出る小さいアイコン（`favicon.ico`、`assets/favicon-*.png`）は顔だけを大きく切り出したもの、ホーム画面用（`assets/apple-touch-icon.png`、`assets/icon-192.png`、`assets/icon-512.png`）は全身です。Google の検索結果に出るファビコンはホスト名ごとに 1 つなので、`nozomitaguchi.github.io/songtree/` など同じホストの下の作品も、検索結果ではこのサイトのアイコンになります。
 
 `robots.txt` は、ホストのいちばん上に置いたものだけが読まれます。同じホストの下で公開している作品の `sitemap.xml` は、このリポジトリの `robots.txt` に並べます。
+
+## Assets
+
+`assets/` には、ページが使う画像、動画、アイコンを置きます。差し替えて使わなくなったものは消してかまいません（Git の履歴から取り出せます）。
+ただし、次のファイルはどのページにも出てきませんが、消さずに残します。
+
+| ファイル | 残す理由 |
+| --- | --- |
+| 前に共有画像（`og:image`）だったもの。`site-ogp.png`、`site-ogp-20260702.png`、`maru-ogp.png`、`marumaru-calc-thumb.png`、`yubisaki-canvas-thumb.png`、`ohanashi-tantei-*.png`、`minomawari-zukan-youtube-*.webp`、`novels-bookshelf.png`、`finder-book-desk-photo.jpg`、`music-*-scene-cover.png`、`childcare-note-2023.jpg`、`hokkaido-trip-en.jpg`、`moving-and-job-change.jpg`、`thumb-qiita-functions.png`、`thumb-zenn-article.png` | 前に貼られたリンクの絵を、Slack などが元の URL から読み直すことがある |
+| `songtree-cover-ipad.png`、`music-*-jacket.png` | 前の Songtree（別のリポジトリ）の共有画像。ジャケットは、Songtree の共有カードを作り直すときの元の絵でもある |
+| `favicon.png`、`favicon-32.png` | `scripts/make-icons.mjs` が作る。この名前で読みに来る前のページのため |
+| `thumb-qiita-functions.svg`、`thumb-zenn-article.svg` | 同じ名前の PNG の元の絵（`scripts/render-svg-thumbnails.mjs`） |
+
+記事やカードの絵を差し替えるときも、共有画像として公開したことのあるファイルは残してください。`assets/` の外では、`google491989af6081975c.html` が Google Search Console の確認用で、どこからもリンクしていませんが消しません。
 
 ## Build
 
